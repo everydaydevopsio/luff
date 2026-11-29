@@ -73,7 +73,7 @@ def resolve_standards(
     """Resolve explicit CLI values, project, user, profile, then defaults."""
     layers = [load_manifest(path) for path in (user, project) if path is not None]
     if overrides is not None:
-        layers.append(_validate({**overrides, "schema_version": 1}, "CLI overrides"))
+        layers.append(_validate({"schema_version": 1, **overrides}, "CLI overrides"))
 
     selection = {"id": "everyday-devops-flutter", "version": "1.0.0"}
     for layer in layers:
