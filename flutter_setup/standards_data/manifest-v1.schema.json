@@ -1,0 +1,517 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Luff project manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "const": "everyday-devops-flutter"
+        },
+        "version": {
+          "const": "1.0.0"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ]
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "persistence": {
+          "type": "boolean"
+        },
+        "authentication": {
+          "type": "boolean"
+        },
+        "offline": {
+          "type": "boolean"
+        },
+        "sentry": {
+          "type": "boolean"
+        }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "architecture.feature-first": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "state.riverpod": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "navigation.go-router": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "design.material-3": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "design.responsive": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "design.accessibility": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "data.drift": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "auth.port": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "data.offline": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "observability.logging": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "observability.sentry": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "test.unit-widget": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "test.mocktail": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "test.patrol": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "ci.github-actions": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "dependencies.management": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "sdk.pinned": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "docs.development": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "agents.instructions": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        }
+      }
+    },
+    "exceptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "architecture.feature-first": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "expires": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        },
+        "state.riverpod": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "expires": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        },
+        "navigation.go-router": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "expires": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        },
+        "design.material-3": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "expires": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        },
+        "design.responsive": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "expires": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        },
+        "design.accessibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "expires": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        },
+        "data.drift": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "expires": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        },
+        "auth.port": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "expires": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        },
+        "data.offline": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "expires": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        },
+        "observability.logging": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "expires": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        },
+        "observability.sentry": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "expires": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        },
+        "test.unit-widget": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "expires": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        },
+        "test.mocktail": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "expires": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        },
+        "test.patrol": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "expires": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        },
+        "ci.github-actions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "expires": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        },
+        "dependencies.management": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "expires": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        },
+        "sdk.pinned": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "expires": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        },
+        "docs.development": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "expires": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        },
+        "agents.instructions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "expires": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "reason"
+          ]
+        }
+      }
+    }
+  },
+  "required": [
+    "schema_version"
+  ]
+}
