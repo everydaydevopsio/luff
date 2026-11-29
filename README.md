@@ -1,4 +1,6 @@
-# Flutter Setup CLI
+# Luff
+
+**Build better Flutter applications.**
 
 A modern Python CLI tool for setting up complete Flutter development environments on macOS and Linux. This tool automates Flutter SDK setup, prerequisite checks, and project bootstrapping with practical defaults.
 
@@ -17,17 +19,39 @@ A modern Python CLI tool for setting up complete Flutter development environment
 
 ### Installation
 
+Luff installs as `everydaydevops-luff`. Use `luff` as the primary command. The
+`flutter-setup` command remains available for existing scripts.
+
+For a fresh isolated installation:
+
 ```bash
-# Clone the repository
-git clone <your-repo-url>
-cd flutter-setup
-
-# Install the package
-uv pip install -e .
-
-# Or install directly from GitHub (when published)
-uv pip install git+https://github.com/markcallen/flutter-setup.git
+uv tool install git+https://github.com/everydaydevopsio/luff.git
+luff --help
 ```
+
+To work from a clone:
+
+```bash
+git clone https://github.com/everydaydevopsio/luff.git
+cd luff
+uv sync --locked
+uv run --locked luff --help
+```
+
+To switch an existing virtual environment, activate it and remove the old
+distribution before installing Luff:
+
+```bash
+uv pip uninstall flutter-setup
+uv pip install git+https://github.com/everydaydevopsio/luff.git
+luff --help
+flutter-setup --help
+```
+
+Both distributions own the same Python package and compatibility command.
+If both were installed in one environment, use a fresh environment or uninstall
+both before reinstalling Luff. For a standalone `uv tool` installation, remove
+the old tool with `uv tool uninstall flutter-setup` before installing Luff.
 
 ### Linux Prerequisites (Ubuntu/Debian)
 
@@ -44,7 +68,7 @@ Before your first use, initialize your configuration:
 
 ```bash
 # Interactive configuration setup
-flutter-setup init
+luff init
 ```
 
 This will:
@@ -53,22 +77,22 @@ This will:
 - Prompt for organization ID
 - Create config file at `~/.config/flutter-setup/config.yaml`
 
-You can run `flutter-setup init` again anytime to update your configuration.
+You can run `luff init` again anytime to update your configuration.
 
 ### Basic Usage
 
 ```bash
 # Create a new Flutter app with iOS, Android, and Web support
-flutter-setup create MyAwesomeApp --platforms ios --platforms android --platforms web
+luff create MyAwesomeApp --platforms ios --platforms android --platforms web
 
 # Create a plugin with specific language preferences
-flutter-setup create MyPlugin --template plugin --ios-language objc --android-language java --platforms ios --platforms android
+luff create MyPlugin --template plugin --ios-language objc --android-language java --platforms ios --platforms android
 
 # Use beta channel and custom organization
-flutter-setup create MyApp --channel beta --org com.mycompany --platforms ios --platforms android --platforms macos
+luff create MyApp --channel beta --org com.mycompany --platforms ios --platforms android --platforms macos
 
 # Preview what would happen (dry run)
-flutter-setup create MyApp --dry-run --platforms ios --platforms android
+luff create MyApp --dry-run --platforms ios --platforms android
 ```
 
 ## Commands
@@ -77,9 +101,9 @@ flutter-setup create MyApp --dry-run --platforms ios --platforms android
 Initialize or update your configuration file:
 
 ```bash
-flutter-setup init                                                  # Interactive
-flutter-setup init --flutter-location ~/dev/flutter --channel stable --org com.example  # Via flags
-flutter-setup init --force                                          # Overwrite existing config
+luff init                                                  # Interactive
+luff init --flutter-location ~/dev/flutter --channel stable --org com.example  # Via flags
+luff init --force                                          # Overwrite existing config
 ```
 
 The config file is stored at `~/.config/flutter-setup/config.yaml` (or `$XDG_CONFIG_HOME/flutter-setup/config.yaml`).
@@ -88,21 +112,21 @@ The config file is stored at `~/.config/flutter-setup/config.yaml` (or `$XDG_CON
 Create a new Flutter project. Errors if the target directory already exists — use `append` instead:
 
 ```bash
-flutter-setup create MyApp --platforms ios --platforms android --platforms web
+luff create MyApp --platforms ios --platforms android --platforms web
 ```
 
 ### `append` - Add Tooling to Existing Project
 Add flutter-setup tooling (Makefile targets, VS Code config, CI/CD workflows) to a directory that already contains a Flutter project, without re-running `flutter create`:
 
 ```bash
-flutter-setup append --dir ./MyApp
-flutter-setup append --dir ./MyApp --force   # overwrite existing config files
+luff append --dir ./MyApp
+luff append --dir ./MyApp --force   # overwrite existing config files
 ```
 
 If the directory is not yet a Flutter project, `append` requires a project name and runs full setup:
 
 ```bash
-flutter-setup append MyApp --dir ./projects
+luff append MyApp --dir ./projects
 ```
 
 ## Command Line Options
@@ -126,7 +150,7 @@ flutter-setup append MyApp --dir ./projects
 | `--dry-run` | Preview actions without executing | `false` | ❌ |
 | `--verbose` | Enable verbose output | `false` | ❌ |
 
-**Note:** Options marked with ✅ can be set in the config file via `flutter-setup init`. Command-line arguments override config file values.
+**Note:** Options marked with ✅ can be set in the config file via `luff init`. Command-line arguments override config file values.
 
 ## What Gets Set Up
 
@@ -231,7 +255,7 @@ project:
 **Configuration Features:**
 - ✅ XDG Base Directory Specification compliant
 - ✅ Automatic Flutter location detection from environment
-- ✅ Interactive setup via `flutter-setup init`
+- ✅ Interactive setup via `luff init`
 - ✅ Command-line arguments override config values
 - ✅ Persistent settings across sessions
 
