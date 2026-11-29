@@ -9,6 +9,7 @@ from rich.console import Console
 
 from .cicd_generator import CicdGenerator
 from .config import Config
+from .exceptions import ProjectCreationError
 
 console = Console()
 
@@ -752,7 +753,13 @@ class HomeScreen extends StatelessWidget {
         firebase_init = ""
         if self._uses_firebase():
             firebase_import = "import 'src/core/firebase/firebase_initializer.dart';\n"
-            firebase_init = "  await initializeFirebase();\n"
+            firebase_init = (
+                "  if (const bool.fromEnvironment('LUFF_FIREBASE_ENABLED')) {\n"
+                "    await initializeFirebase();\n"
+                "  }\n"
+                if self.config.managed
+                else "  await initializeFirebase();\n"
+            )
 
         main_dart = self.config.project_path / "lib" / "main.dart"
         if main_dart.exists():
@@ -954,7 +961,7 @@ class FirebaseNotificationsService {
                         dependency,
                     ],
                     cwd=self.config.project_path,
-                    check=False,
+                    check=self.config.managed,
                     capture_output=True,
                 )
 
@@ -968,7 +975,7 @@ class FirebaseNotificationsService {
                         dependency,
                     ],
                     cwd=self.config.project_path,
-                    check=False,
+                    check=self.config.managed,
                     capture_output=True,
                 )
 
@@ -988,6 +995,11 @@ class FirebaseNotificationsService {
             console.print("  ✅ Dependencies added")
 
         except Exception as e:
+            if self.config.managed:
+                details = getattr(e, "stderr", None)
+                if isinstance(details, bytes):
+                    details = details.decode(errors="replace")
+                raise ProjectCreationError(str(details or e)) from e
             console.print(f"  ⚠️  Dependency addition warning: {e}")
 
     def _runtime_dependencies(self) -> list[str]:
@@ -1378,7 +1390,10 @@ API_URL=https://api.example.com
 
             if self._uses_firebase():
                 content = main_dart.read_text()
-                if "firebase_initializer.dart" not in content:
+                if (
+                    "firebase_initializer.dart" not in content
+                    and not self.config.managed
+                ):
                     lines = content.split("\n")
                     import_index = -1
                     for i, line in enumerate(lines):
@@ -1519,11 +1534,16 @@ or use `--dart-define-from-file=.env.json` for build-time injection.
             subprocess.run(
                 [str(self.flutter_root / "bin" / "flutter"), "pub", "get"],
                 cwd=self.config.project_path,
-                check=False,
+                check=self.config.managed,
                 capture_output=True,
             )
             console.print("  ✅ flutter pub get completed")
         except Exception as e:
+            if self.config.managed:
+                details = getattr(e, "stderr", None)
+                if isinstance(details, bytes):
+                    details = details.decode(errors="replace")
+                raise ProjectCreationError(str(details or e)) from e
             console.print(f"  ⚠️  flutter pub get warning: {e}")
 
     def _run_build_runner(self) -> None:
@@ -1543,7 +1563,7 @@ or use `--dart-define-from-file=.env.json` for build-time injection.
                     "--delete-conflicting-outputs",
                 ],
                 cwd=self.config.project_path,
-                check=False,
+                check=self.config.managed,
                 capture_output=True,
             )
             if result.returncode == 0:
@@ -1555,6 +1575,11 @@ or use `--dart-define-from-file=.env.json` for build-time injection.
                     + (f": {stderr.strip()}" if stderr.strip() else "")
                 )
         except Exception as e:
+            if self.config.managed:
+                details = getattr(e, "stderr", None)
+                if isinstance(details, bytes):
+                    details = details.decode(errors="replace")
+                raise ProjectCreationError(str(details or e)) from e
             console.print(f"  ⚠️  build_runner warning: {e}")
 
     def _format_code(self) -> None:
@@ -1563,9 +1588,14 @@ or use `--dart-define-from-file=.env.json` for build-time injection.
             subprocess.run(
                 [str(self.flutter_root / "bin" / "dart"), "format", "."],
                 cwd=self.config.project_path,
-                check=False,
+                check=self.config.managed,
                 capture_output=True,
             )
             console.print("  ✅ Code formatted")
         except Exception as e:
+            if self.config.managed:
+                details = getattr(e, "stderr", None)
+                if isinstance(details, bytes):
+                    details = details.decode(errors="replace")
+                raise ProjectCreationError(str(details or e)) from e
             console.print(f"  ⚠️  Code formatting warning: {e}")

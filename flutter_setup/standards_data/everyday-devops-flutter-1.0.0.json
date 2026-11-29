@@ -88,5 +88,10 @@
       "severity": "warning",
       "guidance": "Provide repository-scoped agent instructions and validation commands."
     }
+  },
+  "project": {
+    "architecture": "clean",
+    "testing": "mocktail",
+    "e2e_testing": "integration_test"
   }
 }

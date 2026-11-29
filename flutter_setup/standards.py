@@ -85,8 +85,9 @@ def resolve_standards(
         "capabilities": dict(profile["capabilities"]),
         "rules": {key: rule["severity"] for key, rule in profile["rules"].items()},
         "exceptions": {},
+        "project": dict(profile.get("project", {})),
     }
     for layer in layers:
-        for key in ("capabilities", "rules", "exceptions"):
+        for key in ("capabilities", "rules", "exceptions", "project"):
             resolved[key].update(layer.get(key, {}))
     return resolved

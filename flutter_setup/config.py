@@ -44,6 +44,7 @@ class Config:
     cloud_database: CloudDatabase = "none"
     notifications_provider: NotificationsProvider = "none"
     flutter_version: str | None = None
+    managed: bool = False
 
     def __post_init__(self) -> None:
         """Validate configuration after initialization."""

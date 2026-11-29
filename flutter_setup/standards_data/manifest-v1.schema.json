@@ -117,6 +117,90 @@
           "reason"
         ]
       }
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "platforms": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "ios",
+              "android",
+              "linux",
+              "web",
+              "macos",
+              "windows"
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "org": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$"
+        },
+        "flutter_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "architecture": {
+          "enum": [
+            "basic",
+            "clean"
+          ]
+        },
+        "template": {
+          "enum": [
+            "app",
+            "plugin"
+          ]
+        },
+        "testing": {
+          "enum": [
+            "standard",
+            "mocktail"
+          ]
+        },
+        "e2e_testing": {
+          "enum": [
+            "integration_test",
+            "patrol"
+          ]
+        },
+        "ios_language": {
+          "enum": [
+            "swift",
+            "objc"
+          ]
+        },
+        "android_language": {
+          "enum": [
+            "kotlin",
+            "java"
+          ]
+        },
+        "cloud_database": {
+          "enum": [
+            "none",
+            "firestore"
+          ]
+        },
+        "notifications_provider": {
+          "enum": [
+            "none",
+            "firebase"
+          ]
+        }
+      }
+    },
+    "luff_version": {
+      "type": "string"
     }
   },
   "required": [
