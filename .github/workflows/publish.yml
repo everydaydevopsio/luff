@@ -1,0 +1,170 @@
+name: Publish Luff
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version in pyproject.toml (without the v prefix)
+        required: true
+        type: string
+      destination:
+        description: Package index
+        required: true
+        type: choice
+        options: [testpypi, pypi]
+
+permissions: {}
+
+concurrency:
+  group: luff-publish-${{ inputs.destination }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - name: Validate version
+        id: version
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          uv run --no-project python - <<'PY'
+          import os, re, tomllib
+          from pathlib import Path
+
+          supplied = os.environ["RELEASE_VERSION"]
+          project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
+          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", supplied):
+              raise SystemExit("Provide a stable X.Y.Z release version")
+          if supplied != project["version"]:
+              raise SystemExit("Release version differs from package metadata")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as outputs:
+              outputs.write(f"version={supplied}\n")
+          PY
+      - run: make dev format-check lint type-check test build
+      - run: uvx twine check --strict dist/*
+      - name: Verify installed distribution
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          uv venv "$RUNNER_TEMP/luff-wheel"
+          uv pip install --python "$RUNNER_TEMP/luff-wheel/bin/python" dist/*.whl
+          cd "$RUNNER_TEMP"
+          bin="$RUNNER_TEMP/luff-wheel/bin"
+          "$bin/luff" --version | grep -F "$RELEASE_VERSION"
+          "$bin/flutter-setup" --help
+          "$bin/luff" skills | grep -F 'flutter-create/SKILL.md'
+          "$bin/python" -I -c 'from importlib.resources import files; assert files("flutter_setup").joinpath("templates", "everyday", "home_screen.dart").is_file()'
+          "$bin/luff" create wheel_probe --profile everydaydevops --platforms web --dry-run --format json | "$bin/python" -c 'import json,sys; assert json.load(sys.stdin)["status"] == "planned"'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: verified-distributions
+          path: dist/
+          if-no-files-found: error
+
+  publish-test:
+    if: inputs.destination == 'testpypi'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: verified-distributions
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  verify-test:
+    if: inputs.destination == 'testpypi'
+    needs: [build, publish-test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: verified-distributions
+          path: dist
+      - env:
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          uv venv "$RUNNER_TEMP/test-index"
+          bin="$RUNNER_TEMP/test-index/bin"
+          uv pip install --python "$bin/python" dist/*.whl
+          for attempt in {1..6}; do
+            if uv pip install --python "$bin/python" --reinstall --no-deps --no-cache \
+              --default-index https://test.pypi.org/simple/ "everydaydevops-luff==$RELEASE_VERSION"; then
+              "$bin/luff" --version | grep -F "$RELEASE_VERSION"
+              "$bin/flutter-setup" --help
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
+
+  publish:
+    if: inputs.destination == 'pypi'
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: verified-distributions
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  verify-release:
+    if: inputs.destination == 'pypi'
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v7
+      - name: Verify public installation
+        env:
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          uv venv "$RUNNER_TEMP/public-index"
+          bin="$RUNNER_TEMP/public-index/bin"
+          for attempt in {1..6}; do
+            if uv pip install --python "$bin/python" --default-index https://pypi.org/simple/ \
+              --no-cache "everydaydevops-luff==$RELEASE_VERSION"; then
+              "$bin/luff" --version | grep -F "$RELEASE_VERSION"
+              "$bin/flutter-setup" --help
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
+      - name: Publish GitHub release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          tag="v$RELEASE_VERSION"
+          if git rev-parse -q --verify "refs/tags/$tag^{commit}" >/dev/null; then
+            test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$GITHUB_SHA"
+          fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release edit "$tag" --notes-file "docs/releases/$tag.md"
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --title "Luff $RELEASE_VERSION" \
+              --notes-file "docs/releases/$tag.md"
+          fi
