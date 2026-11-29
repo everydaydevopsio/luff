@@ -8,6 +8,8 @@ on:
       - "pyproject.toml"
       - "docker-compose.smoke-*.yaml"
       - "Dockerfile"
+      - ".dockerignore"
+      - "uv.lock"
       - ".github/workflows/smoke.yaml"
   push:
     branches: ["main"]
@@ -17,6 +19,8 @@ on:
       - "pyproject.toml"
       - "docker-compose.smoke-*.yaml"
       - "Dockerfile"
+      - ".dockerignore"
+      - "uv.lock"
       - ".github/workflows/smoke.yaml"
   schedule:
     - cron: "0 0 * * 0" # Weekly on Sunday
