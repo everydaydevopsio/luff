@@ -92,8 +92,8 @@ def _get_merged(
 def print_banner() -> None:
     """Print the application banner."""
     banner = """
-[bold blue]Flutter Development Environment Setup[/bold blue]
-[dim]Automated Flutter development environment setup for macOS and Linux[/dim]
+[bold blue]Luff[/bold blue]
+[dim]Build better Flutter applications.[/dim]
     """
     console.print(Panel(banner, border_style="blue"))
 
@@ -101,7 +101,7 @@ def print_banner() -> None:
 @click.group(invoke_without_command=True)
 @click.pass_context
 def cli(ctx: click.Context) -> None:
-    """Flutter Development Environment Setup CLI."""
+    """Luff engineering tools for Flutter applications."""
     # If no subcommand provided, show banner and help
     if ctx.invoked_subcommand is None:
         print_banner()
@@ -266,7 +266,7 @@ def init_config(
     console.print(f"  Flutter channel: {config['flutter']['channel']}")
     console.print(f"  Organization: {config['project']['org']}")
     console.print(
-        "\n[dim]You can edit this file directly or run 'flutter-setup init' again to update it.[/dim]"
+        "\n[dim]You can edit this file directly or run 'luff init' again to update it.[/dim]"
     )
 
 
@@ -342,11 +342,11 @@ def check_command(verbose: bool) -> None:
             )
             if not prerequisites_ok:
                 console.print(
-                    "[dim]Run 'flutter-setup setup <project> <platforms>' to install missing prerequisites.[/dim]"
+                    "[dim]Run 'luff create --help' for the new-project setup options.[/dim]"
                 )
             if not flutter_ok:
                 console.print(
-                    "[dim]Run 'flutter-setup setup <project> <platforms>' to install or update Flutter SDK.[/dim]"
+                    "[dim]Run 'luff create --help' for new-project SDK options.[/dim]"
                 )
             sys.exit(1)
 
@@ -542,7 +542,7 @@ def create_command(
         if target_project_dir.exists():
             raise click.UsageError(
                 f"Directory '{project_name}' already exists in {dir!r}. "
-                f"Use 'flutter-setup append' to add tooling to an existing project."
+                f"Use 'luff append' to add tooling to an existing project."
             )
 
         if not platforms:
@@ -884,7 +884,7 @@ def append_command(
     dry_run: bool,
     verbose: bool,
 ) -> None:
-    """Append flutter-setup tooling to an existing directory.
+    """Append Luff tooling to an existing directory.
 
     If the directory is already a Flutter project, adds editor configs,
     Makefile targets, and CI/CD workflows without re-creating Flutter files.
