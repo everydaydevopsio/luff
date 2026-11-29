@@ -20,15 +20,15 @@ Keep only stable, reviewable metadata here. Do not store secrets, credentials, o
 
 Suggested facts to record:
 
-- Canonical GitHub repo: `markcallen/flutter-setup`
+- Canonical GitHub repo: `everydaydevopsio/luff`
 - Default branch: `main`
 - Primary package manager: `uv`
 - Version-file locations agents should check first: `pyproject.toml, uv.lock, .python-version`
 - Canonical config files: `pyproject.toml`
 - Primary CI workflows: `testing.yaml`
-- Primary release/publish workflows: `<workflow filenames>`
+- Primary release/publish workflows: `release.yml`
 - Preferred build/test/lint/format/coverage commands: `make test, make lint`
-- Coverage threshold: `<value>`
+- Coverage threshold: `75%`
 - Generated or protected paths agents should avoid editing directly: `.ballast/`
 
 Update this section when those facts change. If live runtime state is required, discover it separately instead of treating it as a durable repo fact.

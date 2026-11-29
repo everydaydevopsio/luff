@@ -28,7 +28,7 @@ concurrency:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: markcallen/flutter-setup-sdk-base
+  IMAGE_NAME: everydaydevopsio/luff-sdk-base
   SDK_IMAGE_TAG: flutter-stable-ubuntu24.04
 
 jobs:
