@@ -40,7 +40,7 @@ Fast and full Docker smoke tests passed. Both generated a Linux desktop app, ran
 
 ## Current work and outstanding decisions
 
-- Maintainer review is pending. Merge PR #1 using a merge commit to preserve upstream commit IDs. Retarget stacked PRs after their parent lands. Verify the merged replacement and its main-branch CI.
+- PRs #1, #2 and #3 merged. The import used a merge commit and preserves upstream commit IDs. Main passed quality, tests and both smoke jobs after the SDK image moved to the Luff GHCR namespace. PR #5 targets main and PR #4 remains stacked on #5. Both await merge approval.
 - After the replacement is merged and verified, open the legacy README PR with the superseded notice. Once that merges, update the legacy description and then archive `markcallen/flutter-setup`. The legacy repository, its tags, releases and issues are intact.
 - Public publishing requires approval and Luff-specific trusted publishing configuration. The release workflow builds artifacts only. No public package or GitHub release was published.
 - Week 2 is ready for review from the verified stack. The formal Week 1 gate remains open until the PRs land and the legacy handoff is complete.
