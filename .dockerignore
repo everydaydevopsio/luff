@@ -1,0 +1,11 @@
+*
+!flutter_setup/
+!flutter_setup/**
+**/__pycache__/
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!tests/
+tests/*
+!tests/smoke_test.sh
