@@ -28,17 +28,6 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install uv
-        run: pip install uv
-
-      - name: Install dependencies with uv
-        run: uv sync --locked --extra dev
-
-      - name: Black (check only)
-        run: uv run --locked --extra dev black --check --diff .
-
-      - name: Ruff (lint)
-        run: uv run --locked --extra dev ruff check .
-
-      - name: mypy (type check)
-        run: uv run --locked --extra dev mypy .
+      - uses: astral-sh/setup-uv@v7
+      - run: make dev
+      - run: make format-check lint type-check build

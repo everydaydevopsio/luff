@@ -1,7 +1,7 @@
 services:
   smoke-test-fast:
-    image: ${SMOKE_SDK_IMAGE:-ghcr.io/markcallen/flutter-setup-sdk-base:flutter-stable-ubuntu24.04}
+    image: ${SMOKE_SDK_IMAGE:-ghcr.io/everydaydevopsio/luff-sdk-base:flutter-stable-ubuntu24.04}
     container_name: flutter-setup-smoke-fast
     volumes:
-      - .:/app
-    entrypoint: ["/bin/bash", "tests/fast_smoke_test.sh"]
+      - .:/source:ro
+    entrypoint: ["/bin/bash", "/source/tests/fast_smoke_test.sh"]

@@ -2,14 +2,14 @@
 
 ## Project Structure & Module Organization
 - Core package code lives in `flutter_setup/`.
-- CLI entrypoint: `flutter_setup/cli.py` (`flutter-setup` console script).
+- CLI entrypoint: `flutter_setup/cli.py` (`luff` and compatibility `flutter-setup` console scripts).
 - Functional modules are split by concern: `config_manager.py`, `prerequisites.py`, `flutter_manager.py`, `project_creator.py`, `bootstrap.py`, and orchestration in `core.py`.
 - Tests live in `tests/` and follow per-module coverage (for example, `tests/test_cli.py`, `tests/test_bootstrap.py`).
 - Planning and design docs live at repository root (`README.md`, `ARCHITECTURE.md`, `ROADMAP.md`, `PRD.md`).
 
 ## Build, Test, and Development Commands
-- Install for development: `uv pip install -e ".[dev]"`
-- Run CLI locally: `uv run flutter-setup --help`
+- Install for development: `make setup`
+- Run CLI locally: `uv run --locked luff --help`
 - Run tests: `uv run pytest`
 - Run tests with coverage report: `uv run pytest --cov=flutter_setup --cov-report=term-missing`
 - Format code: `uv run black .`
