@@ -15,13 +15,13 @@
 
 | Scope | Linear | Pull request |
 | --- | --- | --- |
-| Baseline, brand and release | [MAR-326](https://linear.app/markcallen/issue/MAR-326/luff-01-repository-and-brand-migration) | Pending |
+| Baseline, brand and release | [MAR-326](https://linear.app/markcallen/issue/MAR-326/luff-01-repository-and-brand-migration) | [#1](https://github.com/everydaydevopsio/luff/pull/1) |
 | Documentation, tooling and CI | [MAR-328](https://linear.app/markcallen/issue/MAR-328/luff-02-product-documentation-and-development-environment) | Pending |
 | Standards and skills | [MAR-327](https://linear.app/markcallen/issue/MAR-327/luff-03-engineering-standards-and-agent-skills) | Pending |
 
 ## Baseline checks
 
-- `make setup` stopped because pyenv does not select Python 3.12. Locked uv sync using desktop Python 3.12.3 and the coverage run are in progress.
+- `make setup` stopped because pyenv does not select Python 3.12. Locked uv sync with Python 3.12.3 succeeded. The full baseline suite passed all 480 tests with 92.90% statement coverage.
 
 ## Decisions and blockers
 
