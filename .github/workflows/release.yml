@@ -23,6 +23,10 @@ jobs:
       - run: uv venv .wheel-test
       - run: uv pip install --python .wheel-test/bin/python dist/*.whl
       - run: .wheel-test/bin/luff --help && .wheel-test/bin/flutter-setup --help
+      - name: Load standards from the installed wheel
+        run: |
+          cd "$RUNNER_TEMP"
+          "$GITHUB_WORKSPACE/.wheel-test/bin/python" -I -c 'from pathlib import Path; from flutter_setup.standards import load_manifest; load_manifest(Path(__import__("sys").argv[1]))' "$GITHUB_WORKSPACE/docs/examples/.luff.yaml"
       - name: Verify upgrade from Flutter Setup v2.1.2
         run: |
           uv venv .migration-test

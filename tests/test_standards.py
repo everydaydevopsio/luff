@@ -70,3 +70,9 @@ def test_missing_explicit_manifest_fails(tmp_path: Path) -> None:
     path = tmp_path / ".luff.yaml"
     with pytest.raises(StandardsError, match=r"\.luff\.yaml"):
         resolve_standards(project=path)
+
+
+@pytest.mark.parametrize("version", [2, "1"])
+def test_rejects_explicit_override_schema_version(version: int | str) -> None:
+    with pytest.raises(StandardsError, match="schema_version"):
+        resolve_standards(overrides={"schema_version": version})
