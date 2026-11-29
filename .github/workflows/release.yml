@@ -23,6 +23,16 @@ jobs:
       - run: uv venv .wheel-test
       - run: uv pip install --python .wheel-test/bin/python dist/*.whl
       - run: .wheel-test/bin/luff --help && .wheel-test/bin/flutter-setup --help
+      - name: Verify upgrade from Flutter Setup v2.1.2
+        run: |
+          uv venv .migration-test
+          uv pip install --python .migration-test/bin/python \
+            'git+https://github.com/markcallen/flutter-setup.git@4a6454f2321ca9767a97043484c201a3887f364e'
+          .migration-test/bin/flutter-setup --help
+          uv pip uninstall --python .migration-test/bin/python flutter-setup
+          uv pip install --python .migration-test/bin/python dist/*.whl
+          .migration-test/bin/luff --help
+          .migration-test/bin/flutter-setup --help
       - uses: actions/upload-artifact@v7
         with:
           name: luff-distributions
