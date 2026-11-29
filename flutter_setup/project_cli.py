@@ -5,6 +5,7 @@ import os
 import shutil
 import subprocess
 import sys
+import sysconfig
 from contextlib import redirect_stdout
 from importlib.metadata import version
 from pathlib import Path
@@ -303,6 +304,32 @@ def verify(
         emit(result, output_format)
     if result["status"] != "passed":
         ctx.exit(1)
+
+
+@luff.command()
+@click.option("--dir", "directory", type=click.Path(path_type=Path))
+def skills(directory: Path | None) -> None:
+    """List packaged skills or copy them into an agent's skill directory."""
+    root = Path(sysconfig.get_path("data")) / "share" / "luff" / "skills"
+    if not root.is_dir():
+        root = Path(__file__).resolve().parent.parent / "skills"
+    sources = sorted(root.glob("flutter-*/SKILL.md"))
+    if not sources:
+        raise click.ClickException("This installation contains no Luff skills")
+    if directory is None:
+        for source in sources:
+            click.echo(source)
+        return
+    for source in sources:
+        target = directory / source.parent.name / "SKILL.md"
+        if target.exists() or target.is_symlink():
+            raise click.ClickException(f"Skill already exists: {target}")
+    for source in sources:
+        target = directory / source.parent.name / "SKILL.md"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("xb") as output:
+            output.write(source.read_bytes())
+        click.echo(target)
 
 
 def main() -> None:
