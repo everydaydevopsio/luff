@@ -3,7 +3,7 @@
 import json
 from importlib.resources import files
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import yaml
 from jsonschema import Draft202012Validator, FormatChecker
@@ -52,16 +52,16 @@ def _validate(document: object, source: str) -> dict[str, Any]:
         key_path = ".".join(map(str, error.absolute_path))
         location = f"{source} ({key_path})" if key_path else source
         raise StandardsError(f"{location}: {error.message}")
-    return document
+    return cast(dict[str, Any], document)
 
 
 def load_manifest(path: Path) -> dict[str, Any]:
     """Load and validate YAML or JSON configuration from an explicit path."""
     try:
         document = yaml.load(path.read_text(encoding="utf-8"), Loader=_ManifestLoader)
-        return _validate(document, str(path))
     except (OSError, ValueError, yaml.YAMLError) as exc:
         raise StandardsError(f"{path}: {exc}") from exc
+    return _validate(document, str(path))
 
 
 def resolve_standards(
