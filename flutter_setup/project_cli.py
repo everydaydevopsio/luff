@@ -5,9 +5,8 @@ import os
 import shutil
 import subprocess
 import sys
-import sysconfig
 from contextlib import redirect_stdout
-from importlib.metadata import version
+from importlib.metadata import distribution, version
 from pathlib import Path
 from typing import Any
 
@@ -310,10 +309,16 @@ def verify(
 @click.option("--dir", "directory", type=click.Path(path_type=Path))
 def skills(directory: Path | None) -> None:
     """List packaged skills or copy them into an agent's skill directory."""
-    root = Path(sysconfig.get_path("data")) / "share" / "luff" / "skills"
-    if not root.is_dir():
+    package = distribution("everydaydevops-luff")
+    sources = sorted(
+        Path(package.locate_file(entry))
+        for entry in package.files or ()
+        if entry.parts[-5:-2] == ("share", "luff", "skills")
+        and entry.name == "SKILL.md"
+    )
+    if not sources:
         root = Path(__file__).resolve().parent.parent / "skills"
-    sources = sorted(root.glob("flutter-*/SKILL.md"))
+        sources = sorted(root.glob("flutter-*/SKILL.md"))
     if not sources:
         raise click.ClickException("This installation contains no Luff skills")
     if directory is None:
