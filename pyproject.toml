@@ -1,7 +1,7 @@
 [project]
-name = "flutter-setup"
+name = "everydaydevops-luff"
 version = "2.1.2"
-description = "Flutter development environment setup CLI tool for macOS and Linux"
+description = "Engineering tooling for Flutter applications"
 readme = "README.md"
 requires-python = ">=3.12"
 license = { file = "LICENSE" }
@@ -15,7 +15,11 @@ dependencies = [
     "requests>=2.33.1",
 ]
 
+[project.urls]
+Repository = "https://github.com/everydaydevopsio/luff"
+
 [project.scripts]
+luff = "flutter_setup.cli:main"
 flutter-setup = "flutter_setup.cli:main"
 
 [build-system]

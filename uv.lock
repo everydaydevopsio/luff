@@ -248,7 +248,7 @@ wheels = [
 ]
 
 [[package]]
-name = "flutter-setup"
+name = "everydaydevops-luff"
 version = "2.1.2"
 source = { editable = "." }
 dependencies = [
