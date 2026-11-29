@@ -10,6 +10,7 @@ from rich.console import Console
 from .cicd_generator import CicdGenerator
 from .config import Config
 from .exceptions import ProjectCreationError
+from .templates import apply_templates
 
 console = Console()
 
@@ -141,6 +142,9 @@ class ProjectBootstrap:
 
         # Create README (append section if file already exists)
         self._append_readme()
+
+        if self.config.managed:
+            apply_templates(self.config)
 
         # Format code
         self._format_code()
@@ -1036,6 +1040,9 @@ class FirebaseNotificationsService {
 
         if self.config.notifications_provider == "firebase":
             dependencies.append("firebase_messaging")
+
+        if self.config.sentry:
+            dependencies.append("sentry_flutter")
 
         return dependencies
 

@@ -193,6 +193,8 @@ def create(
             or settings.get("notifications_provider", "none") != "none"
         ) and not mobile:
             raise ValueError("Firebase scaffolding requires an iOS or Android target")
+        if features["sentry"] and settings["architecture"] != "clean":
+            raise ValueError("Sentry scaffolding requires clean architecture")
         if settings["template"] == "plugin" and (
             any(features.values()) or settings["architecture"] == "clean"
         ):
@@ -249,6 +251,8 @@ def create(
                 notifications_provider=settings.get("notifications_provider", "none"),
                 flutter_version=detected,
                 managed=True,
+                offline=features["offline"],
+                sentry=features["sentry"],
             )
             destination.mkdir(exist_ok=False)
             ProjectCreator(cfg).create_project()

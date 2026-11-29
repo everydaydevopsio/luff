@@ -45,6 +45,8 @@ class Config:
     notifications_provider: NotificationsProvider = "none"
     flutter_version: str | None = None
     managed: bool = False
+    offline: bool = False
+    sentry: bool = False
 
     def __post_init__(self) -> None:
         """Validate configuration after initialization."""

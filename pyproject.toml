@@ -44,7 +44,7 @@ dev = [
 include = ["flutter_setup*"]
 
 [tool.setuptools.package-data]
-flutter_setup = ["standards_data/*.json"]
+flutter_setup = ["standards_data/*.json", "templates/everyday/*"]
 
 [tool.black]
 line-length = 88
