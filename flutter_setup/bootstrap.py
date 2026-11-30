@@ -144,7 +144,6 @@ class ProjectBootstrap:
         self._append_readme()
 
         if self.config.managed:
-        if self.config.managed:
             apply_templates(self.config)
             self._use_scaffold_material_import()
 
