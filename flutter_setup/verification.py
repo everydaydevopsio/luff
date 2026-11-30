@@ -149,7 +149,9 @@ def verify_project(
                 label, "unsupported", f"Cannot build {target} on {platform.system()}"
             )
         elif settings.get("template") == "plugin":
-            record(label, "unsupported", "Plugin builds require verifying the example app")
+            record(
+                label, "unsupported", "Plugin builds require verifying the example app"
+            )
         else:
             run(label, command)
     return finish()
