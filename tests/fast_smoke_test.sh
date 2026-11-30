@@ -4,7 +4,7 @@ echo "🚀 Starting Fast Smoke Test (Warm SDK)"
 
 # Work on a private copy and leave the mounted checkout read-only.
 work_dir="$(mktemp -d)"
-cp -R /source/flutter_setup /source/README.md /source/LICENSE \
+cp -R /source/flutter_setup /source/skills /source/README.md /source/LICENSE \
   /source/pyproject.toml /source/uv.lock "$work_dir/"
 cd "$work_dir"
 uv sync --locked
