@@ -21,4 +21,4 @@
 - `ruff check .`
 - `ruff format .`
 - `mypy .`
-- `python -m unittest`
+- `make test` (runs the locked pytest suite with coverage)

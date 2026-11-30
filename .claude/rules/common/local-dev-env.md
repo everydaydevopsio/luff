@@ -26,7 +26,7 @@ Use this rule to set direction; keep project-specific detail in the repository's
 
 ## Branch Before Code
 
-Before modifying files, check `git branch --show-current` against the default branch (`gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`, falling back to `git symbolic-ref --short refs/remotes/origin/HEAD`; if both fail, or the checkout is detached, branch first).
+Before modifying files, check `git branch --show-current` against the default branch (`gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`, falling back to `git symbolic-ref --short refs/remotes/origin/HEAD`; if both fail, or the checkout is detached, branch first). Remove the leading `origin/` from the fallback result before comparing it with the current branch name.
 
 - If the current branch is `main`, `master`, `develop`, or the detected default branch, create or switch to a task branch first — named with the issue number when one exists (`issue-212-branch-before-code`), otherwise a short kebab-case task name.
 - Do not make code, config, docs, or generated-output edits on the default branch unless the user explicitly requests an emergency direct change; read-only investigation needs no branch.

@@ -21,6 +21,10 @@ Version and tag rules:
 - Create the tag first, then publish from that tag; publishing steps must be idempotent or fail safely on duplicate versions.
 - Changelog or release notes must exist for the version, and build and tests must pass before publish.
 
+## Luff publishing
+
+Follow `docs/publishing.md` for this repository. One workflow promotes the verified TestPyPI artifacts to PyPI after approval and creates the GitHub tag after public verification. If an upload in that workflow is partial, rerun the failed jobs in the same run. The workflow checks existing hashes against the preserved files before skipping matching uploads. Stop on a hash conflict. Use the general recovery guidance below for other release workflows.
+
 ## Recovering A Release That Failed After The Tag
 
 `bump_and_tag` is the point of no return: everything after it publishes outward. Classify the failure before retrying.

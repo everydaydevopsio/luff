@@ -37,4 +37,4 @@ Delegate complex, repetitive, or high-volume tasks to specialized sub-agents (`c
 - `ruff check .`
 - `ruff format .`
 - `mypy .`
-- `python -m unittest`
+- `make test` (runs the locked pytest suite with coverage)
