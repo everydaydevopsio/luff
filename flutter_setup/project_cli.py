@@ -52,6 +52,19 @@ def user_manifest() -> Path | None:
     return candidate if candidate.is_file() else None
 
 
+def legacy_settings(section: str) -> dict[str, Any]:
+    path = ConfigManager().config_file
+    if not path.is_file():
+        return {}
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except yaml.YAMLError as exc:
+        raise ValueError(f"Invalid legacy configuration: {path}") from exc
+    if not isinstance(data, dict) or not isinstance(data.get(section, {}), dict):
+        raise ValueError(f"Expected a configuration mapping for {section!r} in {path}")
+    return data.get(section, {})
+
+
 def sdk_executable(explicit: Path | None) -> Path:
     """Locate an installed Flutter SDK without provisioning."""
     if explicit is not None:
@@ -59,16 +72,23 @@ def sdk_executable(explicit: Path | None) -> Path:
     elif executable := shutil.which("flutter"):
         candidate = Path(executable)
     else:
-        manager = ConfigManager()
-        config = manager.load_config() if manager.config_file.is_file() else {}
-        location = config.get("flutter", {}).get("location")
+        location = legacy_settings("flutter").get("location")
+        if location is not None and not isinstance(location, str):
+            raise ValueError("Legacy flutter.location must be a path string")
         root = Path(location) if location else Path.home() / "development" / "flutter"
         candidate = root / "bin" / "flutter"
     if not candidate.is_file() or not os.access(candidate, os.X_OK):
         raise ValueError(
             "Install Flutter or use --flutter-sdk to select an installed SDK"
         )
-    return candidate.resolve()
+    resolved = candidate.resolve()
+    if resolved.parent.name != "bin" or not os.access(
+        resolved.with_name("dart"), os.X_OK
+    ):
+        raise ValueError(
+            "Flutter resolves to a wrapper or incomplete SDK. Use --flutter-sdk with the installed SDK root."
+        )
+    return resolved
 
 
 def run_sdk(command: list[str], directory: Path) -> subprocess.CompletedProcess[str]:
@@ -183,10 +203,7 @@ def create(
         resolved = resolve_standards(project=manifest, user=user, overrides=overrides)
         settings = resolved["project"]
         if "org" not in settings:
-            manager = ConfigManager()
-            with redirect_stdout(sys.stderr):
-                legacy = manager.load_config() if manager.config_file.is_file() else {}
-            legacy_org = legacy.get("project", {}).get("org", "com.example")
+            legacy_org = legacy_settings("project").get("org", "com.example")
             # Route inherited values through the same manifest schema as CLI values.
             project["org"] = legacy_org
             resolved = resolve_standards(

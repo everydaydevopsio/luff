@@ -36,8 +36,15 @@ def apply_templates(config: Config) -> None:
         main = root / "lib/main.dart"
         content = main.read_text()
         content = (
-            "import 'src/core/observability/sentry_startup.dart';\n" + content
-        ).replace("runApp(", "await runObservedApp(", 1)
+            ("import 'src/core/observability/sentry_startup.dart';\n" + content)
+            .replace(
+                "Future<void> main() async {",
+                "Future<void> main() async {\n  await runObservedApp(() async {",
+                1,
+            )
+            .rstrip()
+        )
+        content = content.removesuffix("}") + "  });\n}\n"
         main.write_text(content)
     for source, target in selected.items():
         destination = root / target
