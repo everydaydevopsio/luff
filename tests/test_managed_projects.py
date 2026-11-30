@@ -1,6 +1,7 @@
 import json
 import subprocess
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 import pytest
@@ -263,3 +264,48 @@ def test_verification_reports_required_and_optional_states(
     }
     assert checks[target] == status
     assert result.exit_code == (0 if mode == "device" else 1)
+
+
+def test_managed_basic_firebase_requires_explicit_startup(config: Config) -> None:
+    config.architecture = "basic"
+    config.auth_provider = "firebase"
+    main_file = config.project_path / "lib/main.dart"
+    main_file.parent.mkdir(parents=True)
+    main_file.write_text(
+        "import 'package:flutter/material.dart';\nvoid main() { runApp(app); }\n"
+    )
+    ProjectBootstrap(config)._modify_main_dart()
+    contents = main_file.read_text()
+    assert "WidgetsFlutterBinding.ensureInitialized();" in contents
+    assert "firebase_initializer.dart" in contents
+    assert "if (const bool.fromEnvironment('LUFF_FIREBASE_ENABLED'))" in contents
+    assert "await initializeFirebase();" in contents
+
+
+def test_failed_skill_install_can_be_retried(tmp_path: Path) -> None:
+    target = tmp_path / "skills"
+    original = Path.open
+
+    def open_file(path: Path, mode: str = "r", *args: Any, **kwargs: Any) -> Any:
+        if mode == "xb" and path.parent.name == "flutter-create":
+            raise PermissionError("simulated skill path refusal")
+        return original(path, mode, *args, **kwargs)
+
+    runner = CliRunner()
+    with patch.object(Path, "open", open_file):
+        result = runner.invoke(luff, ["skills", "--dir", str(target)])
+    assert result.exit_code == 1
+    assert "simulated skill path refusal" in result.output
+    assert not list(target.rglob("SKILL.md"))
+    assert runner.invoke(luff, ["skills", "--dir", str(target)]).exit_code == 0
+
+
+def test_text_preview_displays_resolved_settings(tmp_path: Path) -> None:
+    result = CliRunner().invoke(
+        luff,
+        ["create", "demo", "--dir", str(tmp_path), "--platforms", "ios", "--dry-run"],
+    )
+    assert result.exit_code == 0
+    assert "Would create" in result.output
+    assert "everyday-devops-flutter" in result.output
+    assert "architecture: clean" in result.output
