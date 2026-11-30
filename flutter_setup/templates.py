@@ -2,8 +2,6 @@
 
 from importlib.resources import files
 
-import yaml
-
 from .config import Config
 
 EVERYDAY = {
@@ -45,17 +43,6 @@ def apply_templates(config: Config) -> None:
         destination = root / target
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes(resources.joinpath(source).read_bytes())
-    pubspec = yaml.safe_load((root / "pubspec.yaml").read_text())
-    if "material_ui" in pubspec.get("dependencies", {}):
-        for directory in ("lib", "test", "integration_test"):
-            for dart in (root / directory).rglob("*.dart"):
-                source_text = dart.read_text()
-                updated = source_text.replace(
-                    "package:flutter/material.dart",
-                    "package:material_ui/material_ui.dart",
-                )
-                if updated != source_text:
-                    dart.write_text(updated)
     readme = root / "README.md"
     with readme.open("a", encoding="utf-8") as file:
         file.write(
