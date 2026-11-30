@@ -8,13 +8,13 @@ Land the existing standards and skills in order, then the stacked create, templa
 
 | Work | Linear | PR |
 | --- | --- | --- |
-| LUFF-04 Foundation and legacy handoff | [MAR-330](https://linear.app/markcallen/issue/MAR-330/luff-04-complete-week-1-foundation-and-legacy-handoff) | [#5](https://github.com/everydaydevopsio/luff/pull/5), [#4](https://github.com/everydaydevopsio/luff/pull/4), [legacy #61](https://github.com/markcallen/flutter-setup/pull/61) |
+| LUFF-04 Foundation and legacy handoff | [MAR-330](https://linear.app/markcallen/issue/MAR-330/luff-04-complete-week-1-foundation-and-legacy-handoff) | [#5](https://github.com/everydaydevopsio/luff/pull/5), [#4](https://github.com/everydaydevopsio/luff/pull/4), [#12](https://github.com/everydaydevopsio/luff/pull/12), [legacy #61](https://github.com/markcallen/flutter-setup/pull/61) |
 | LUFF-05 Creation | [MAR-331](https://linear.app/markcallen/issue/MAR-331/luff-05-connect-standards-and-manifests-to-safe-project-creation) | [#6](https://github.com/everydaydevopsio/luff/pull/6) |
 | LUFF-06 Templates | [MAR-332](https://linear.app/markcallen/issue/MAR-332/luff-06-compose-and-validate-flutter-application-templates) | [#7](https://github.com/everydaydevopsio/luff/pull/7) |
 | LUFF-07 Agent skills | [MAR-333](https://linear.app/markcallen/issue/MAR-333/luff-07-package-agent-skills-and-document-agent-workflows) | [#9](https://github.com/everydaydevopsio/luff/pull/9) |
 | LUFF-08 Verification | [MAR-334](https://linear.app/markcallen/issue/MAR-334/luff-08-verify-generated-projects-and-add-ci-matrix) | [#8](https://github.com/everydaydevopsio/luff/pull/8) |
 | LUFF-09 Publishing | [MAR-335](https://linear.app/markcallen/issue/MAR-335/luff-09-configure-oidc-publishing-and-validate-luff-packages) | [#10](https://github.com/everydaydevopsio/luff/pull/10) |
-| LUFF-10 Reference and release | [MAR-336](https://linear.app/markcallen/issue/MAR-336/luff-10-prepare-public-300-release-and-reference-application) | Pending |
+| LUFF-10 Reference and release | [MAR-336](https://linear.app/markcallen/issue/MAR-336/luff-10-prepare-public-300-release-and-reference-application) | [#11](https://github.com/everydaydevopsio/luff/pull/11) |
 
 Existing Week 1 tickets MAR-326 through MAR-328 retain their identifiers. Archive and close MAR-326 after the handoff notice lands. MAR-327 remains open until the standards and skills are merged.
 
@@ -26,9 +26,17 @@ Existing Week 1 tickets MAR-326 through MAR-328 retain their identifiers. Archiv
 - Generated-project verification is defined for minimal, default, SQLite, Firebase, Patrol, web, Android and iOS. Device integration requires a supplied device. The iOS job uses GitHub-hosted macOS. No iOS build has been claimed from the desktop.
 - The version 3.0.0 package and reference application are under validation. The reference app is disposable and independent of the Wildfolio repository.
 
+## Validation and current work
+
+- A full managed-project suite measured 525 passing tests and 93.17% statement coverage before the final review fixes. The wheel and source distribution passed strict Twine metadata validation, and both console scripts plus all five skill files worked from the installed wheel.
+- The eight-case hosted matrix passed, including Android and an iOS simulator build on GitHub-hosted macOS. [Matrix run](https://github.com/everydaydevopsio/luff/actions/runs/46331241664).
+- The installed 3.0.0 candidate previewed and created the disposable field notebook. The generated iOS project targets iPhone and iPad. The Linux validation passed dependencies, formatting, analysis, unit tests, widget tests, and a Linux debug build. Device integration was skipped, and iOS was unsupported on that host.
+- Main protection requires the full Python test suite and quality checks. MAR-328 is Done. Other Week 1 tickets remain in review.
+- Production publication promotes the exact artifact built and verified in a successful same-commit TestPyPI run. GitHub checks the notes, tag, and configured reviewer before upload.
+
 ## Blockers and owner actions
 
 - The existing standards and skills PRs and the Week 2 stack need maintainer approval and merges. The legacy description points to Luff. The superseded README is in legacy PR #61. Archive only after that PR lands.
-- Ballast's Python backend installed in a disposable checkout. The force-language wrapper forwarded `--remove-language typescript` to a backend that rejected it. The wrapper's full refresh completed and left the historical TypeScript rule files in place. The stale tracked rules still need a supported cleanup.
+- Ballast 5.23.0 identified and removed the nine confirmed legacy TypeScript rules after their ownership was recovered in a disposable checkout. PR #12 contains the Python-only generated configuration and valid rule references.
 - TestPyPI and production PyPI each returned 404 for the project. Configure pending trusted publishers using the [exact settings](../publishing.md). The GitHub environments allow deployments from main, with an owner review on production. After TestPyPI passes and the release is merged, approve the production job.
 - TestPyPI publication, production publication, and GitHub release remain pending. Add the PyPI badge after publication.
