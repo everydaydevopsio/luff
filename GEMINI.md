@@ -31,6 +31,7 @@ Read and follow these rule files in `.gemini/rules/` when they apply:
 - `.gemini/rules/common/git-hooks.md` — Rules for common/git-hooks
 - `.gemini/rules/common/tasks-task-system.md` — Rules for common/tasks-task-system
 - `.gemini/rules/common/tasks-todo.md` — Rules for common/tasks-todo
+- `.gemini/rules/common/testing-process.md` — Rules for common/testing-process
 - `.gemini/rules/python/python-linting.md` — Rules for python/linting
 - `.gemini/rules/python/python-logging.md` — Rules for python/logging
 - `.gemini/rules/python/python-testing.md` — Rules for python/testing
@@ -41,4 +42,4 @@ Created by Ballast. Do not edit this section.
 
 Read and use these skill files in `.gemini/rules/` when they are relevant:
 
-- `.gemini/rules/ballast-audit.md` — audit a Ballast installation for stale, unowned, oversized, and irrelevant rules and skills, and report the narrowest config that still covers the repository
+- `.gemini/rules/ballast-audit.md` — inspect Ballast rules and skill indexes without changing the repository

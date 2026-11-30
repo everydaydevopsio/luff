@@ -60,6 +60,7 @@ Read and follow these rule files in `.claude/rules/` when they apply:
 - `.claude/rules/common/git-hooks.md` — Rules for common/git-hooks
 - `.claude/rules/common/tasks-task-system.md` — Rules for common/tasks-task-system
 - `.claude/rules/common/tasks-todo.md` — Rules for common/tasks-todo
+- `.claude/rules/common/testing-process.md` — Rules for common/testing-process
 - `.claude/rules/python/python-linting.md` — Rules for python/linting
 - `.claude/rules/python/python-logging.md` — Rules for python/logging
 - `.claude/rules/python/python-testing.md` — Rules for python/testing
@@ -70,4 +71,4 @@ Created by Ballast. Do not edit this section.
 
 These skills are registered with Claude Code. Invoke one by name (for example `/ballast-audit`) when it is relevant:
 
-- `/ballast-audit` — audit a Ballast installation for stale, unowned, oversized, and irrelevant rules and skills, and report the narrowest config that still covers the repository
+- `/ballast-audit` — inspect Ballast rules and skill indexes without changing the repository

@@ -14,7 +14,8 @@
     "linting",
     "logging",
     "testing",
-    "tasks"
+    "tasks",
+    "testing-process"
   ],
   "skills": [
     "ballast-audit"

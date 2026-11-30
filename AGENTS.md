@@ -66,6 +66,7 @@ Read and follow these rule files in `.codex/rules/` when they apply:
 - `.codex/rules/common/git-hooks.md` — Rules for common/git-hooks
 - `.codex/rules/common/tasks-task-system.md` — Rules for common/tasks-task-system
 - `.codex/rules/common/tasks-todo.md` — Rules for common/tasks-todo
+- `.codex/rules/common/testing-process.md` — Rules for common/testing-process
 - `.codex/rules/python/python-linting.md` — Rules for python/linting
 - `.codex/rules/python/python-logging.md` — Rules for python/logging
 - `.codex/rules/python/python-testing.md` — Rules for python/testing
@@ -76,4 +77,4 @@ Created by Ballast. Do not edit this section.
 
 Read and use these skill files in `.codex/skills/` when they are relevant:
 
-- `.codex/skills/ballast-audit/SKILL.md` — audit a Ballast installation for stale, unowned, oversized, and irrelevant rules and skills, and report the narrowest config that still covers the repository
+- `.codex/skills/ballast-audit/SKILL.md` — inspect Ballast rules and skill indexes without changing the repository
