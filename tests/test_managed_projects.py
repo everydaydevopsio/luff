@@ -13,6 +13,11 @@ from flutter_setup.project_cli import luff, main, sdk_executable, sdk_version
 from flutter_setup.templates import apply_templates
 
 
+@pytest.fixture(autouse=True)
+def isolated_settings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "empty-config"))
+
+
 @pytest.fixture
 def config(tmp_path: Path) -> Config:
     return Config(
@@ -186,7 +191,7 @@ def verifiable(tmp_path: Path) -> Path:
         "schema_version: 1\nproject: {name: app, flutter_version: 3.50.1, platforms: [android, ios, web], e2e_testing: patrol}\n"
     )
     (tmp_path / "pubspec.yaml").touch()
-    for name in ("test/unit", "test/widget", "test/features", "integration_test"):
+    for name in ("test/unit", "test/widget", "test/features", "patrol_test"):
         path = tmp_path / name
         path.mkdir(parents=True)
         (path / "app_test.dart").touch()
@@ -200,7 +205,7 @@ def verifiable(tmp_path: Path) -> Path:
         ("network", "analysis", "blocked"),
         ("device", "integration", "passed"),
         ("no-device-tool", "integration", "blocked"),
-        ("no-android-sdk", "build:android", "blocked"),
+        ("no-android-sdk", "build:android", "failed"),
     ],
 )
 def test_verification_reports_required_and_optional_states(
@@ -219,6 +224,10 @@ def test_verification_reports_required_and_optional_states(
     def execute(command: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
         if mode == "network" and "pub" in command:
             raise OSError("network unreachable")
+        if mode == "no-android-sdk" and "apk" in command:
+            return subprocess.CompletedProcess(
+                command, 1, "", "Flutter could not locate Android SDK"
+            )
         return subprocess.CompletedProcess(command, 0, "", "")
 
     with (

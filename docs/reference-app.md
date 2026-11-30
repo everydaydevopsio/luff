@@ -5,6 +5,7 @@ The example brief is a local-first Flutter field notebook for iPhone and iPad th
 Install the release-candidate wheel in an isolated environment, then run the following from a disposable directory with Flutter 3.50.1 on PATH.
 
 ```sh
+cp /path/to/luff/docs/examples/field-notebook.yaml ./field-notebook.yaml
 luff create --config field-notebook.yaml --dry-run --format json
 luff create --config field-notebook.yaml --non-interactive --format json
 luff verify --dir field_notebook --format json
