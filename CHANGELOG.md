@@ -1,5 +1,10 @@
 # Luff changelog
 
+## [3.0.1](https://github.com/everydaydevopsio/luff/releases/tag/v3.0.1)
+
+- Refreshed the repository's Python-only Ballast rules and retired obsolete duplicate rules.
+- Made the Ballast audit read-only and added the shared testing guidance across all three configured agent targets.
+
 ## [3.0.0](https://github.com/everydaydevopsio/luff/releases/tag/v3.0.0)
 
 - Added profile-based project creation, a validated manifest, safe dry-run output, and hosted project verification.
