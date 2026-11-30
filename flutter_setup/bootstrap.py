@@ -142,8 +142,26 @@ class ProjectBootstrap:
         # Create README (append section if file already exists)
         self._append_readme()
 
+        if self.config.managed:
+            self._use_scaffold_material_import()
+
         # Format code
         self._format_code()
+
+    def _use_scaffold_material_import(self) -> None:
+        root = self.config.project_path
+        pubspec = yaml.safe_load((root / "pubspec.yaml").read_text())
+        if "material_ui" not in pubspec.get("dependencies", {}):
+            return
+        for directory in ("lib", "test", "integration_test"):
+            for dart in (root / directory).rglob("*.dart"):
+                source = dart.read_text()
+                updated = source.replace(
+                    "package:flutter/material.dart",
+                    "package:material_ui/material_ui.dart",
+                )
+                if updated != source:
+                    dart.write_text(updated)
 
     def _create_vscode_config(self) -> None:
         """Create VS Code/Cursor configuration files."""
