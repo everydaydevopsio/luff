@@ -1,6 +1,8 @@
 {
   "targets": [
-    "claude"
+    "codex",
+    "claude",
+    "gemini"
   ],
   "agents": [
     "local-dev",
@@ -12,15 +14,24 @@
     "linting",
     "logging",
     "testing",
-    "tasks"
+    "tasks",
+    "testing-process"
   ],
-  "ballastVersion": "5.12.0",
+  "skills": [
+    "ballast-audit"
+  ],
+  "ballastVersion": "5.23.0",
   "languages": [
     "python"
   ],
   "paths": {
     "python": [
       "."
+    ]
+  },
+  "tools": {
+    "python": [
+      "uv"
     ]
   },
   "taskSystem": "github",

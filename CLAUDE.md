@@ -37,4 +37,38 @@ Update this section when those facts change. If live runtime state is required, 
 
 Created by Ballast. Do not edit this section.
 
+### Repository Tool Policy
+
+- Check `.rulesrc.json` `tools` before adding, installing, or running language tooling.
+- Configured tools: python=uv.
+- For Python commands, prefer `uv run <command>` and `uv add ...` over bare `python`, `pip`, `pytest`, `ruff`, or `mypy` when the command is project-scoped.
+
 Read and follow these rule files in `.claude/rules/` when they apply:
+
+- `.claude/rules/common/local-dev-autonomy.md` — Rules for common/local-dev-autonomy
+- `.claude/rules/common/local-dev-badges.md` — Rules for common/local-dev-badges
+- `.claude/rules/common/local-dev-env.md` — Rules for common/local-dev-env
+- `.claude/rules/common/local-dev-license.md` — Rules for common/local-dev-license
+- `.claude/rules/common/docs.md` — Rules for common/docs
+- `.claude/rules/common/cicd.md` — Rules for common/cicd
+- `.claude/rules/common/observability.md` — Rules for common/observability
+- `.claude/rules/common/publishing.md` — Rules for common/publishing
+- `.claude/rules/common/publishing-apps.md` — Rules for common/publishing-apps
+- `.claude/rules/common/publishing-cli.md` — Rules for common/publishing-cli
+- `.claude/rules/common/publishing-libraries.md` — Rules for common/publishing-libraries
+- `.claude/rules/common/publishing-sdks.md` — Rules for common/publishing-sdks
+- `.claude/rules/common/git-hooks.md` — Rules for common/git-hooks
+- `.claude/rules/common/tasks-task-system.md` — Rules for common/tasks-task-system
+- `.claude/rules/common/tasks-todo.md` — Rules for common/tasks-todo
+- `.claude/rules/common/testing-process.md` — Rules for common/testing-process
+- `.claude/rules/python/python-linting.md` — Rules for python/linting
+- `.claude/rules/python/python-logging.md` — Rules for python/logging
+- `.claude/rules/python/python-testing.md` — Rules for python/testing
+
+## Installed skills
+
+Created by Ballast. Do not edit this section.
+
+These skills are registered with Claude Code. Invoke one by name (for example `/ballast-audit`) when it is relevant:
+
+- `/ballast-audit` — inspect Ballast rules and skill indexes without changing the repository
