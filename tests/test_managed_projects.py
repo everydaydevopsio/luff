@@ -49,7 +49,7 @@ def test_packaged_template_resources(config: Config, material_ui: bool) -> None:
     app.parent.mkdir(parents=True)
     app.write_text("import 'router.dart';\nThemeData(useMaterial3: true);")
     (root / "lib/main.dart").write_text(
-        "import 'package:flutter/material.dart';\nFuture<void> main() async { runApp(app); }"
+        "import 'package:flutter/material.dart';\nFuture<void> main() async {\n  runApp(app);\n}\n"
     )
     (root / "pubspec.yaml").write_text(
         "dependencies: {material_ui: ^1.1.0}" if material_ui else "dependencies: {}"
@@ -86,6 +86,9 @@ def fake_sdk(tmp_path: Path) -> Path:
     executable.parent.mkdir(parents=True)
     executable.write_text('#!/bin/sh\necho \'{"frameworkVersion":"3.50.1"}\'\n')
     executable.chmod(0o755)
+    dart = executable.with_name("dart")
+    dart.touch()
+    dart.chmod(0o755)
     return executable
 
 
