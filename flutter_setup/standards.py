@@ -85,8 +85,15 @@ def resolve_standards(
         "capabilities": dict(profile["capabilities"]),
         "rules": {key: rule["severity"] for key, rule in profile["rules"].items()},
         "exceptions": {},
+        "project": dict(profile.get("project", {})),
     }
+    project_values: dict[str, Any] = {}
     for layer in layers:
-        for key in ("capabilities", "rules", "exceptions"):
+        project_values.update(layer.get("project", {}))
+        for key in ("capabilities", "rules", "exceptions", "project"):
             resolved[key].update(layer.get(key, {}))
+    if project_values.get("template") == "plugin":
+        for key, default in (("architecture", "basic"), ("testing", "standard")):
+            if key not in project_values:
+                resolved["project"][key] = default
     return resolved

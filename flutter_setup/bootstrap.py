@@ -9,6 +9,7 @@ from rich.console import Console
 
 from .cicd_generator import CicdGenerator
 from .config import Config
+from .exceptions import ProjectCreationError
 
 console = Console()
 
@@ -141,8 +142,36 @@ class ProjectBootstrap:
         # Create README (append section if file already exists)
         self._append_readme()
 
+        if self.config.managed:
+            self._use_scaffold_material_import()
+            if self._uses_firebase():
+                with (self.config.project_path / "README.md").open(
+                    "a", encoding="utf-8"
+                ) as file:
+                    file.write(
+                        "\n## Firebase\n\nConfigure your Firebase project with FlutterFire "
+                        "before using the generated adapters. Start the app with "
+                        "`flutter run --dart-define=LUFF_FIREBASE_ENABLED=true` only "
+                        "after supplying native configuration.\n"
+                    )
+
         # Format code
         self._format_code()
+
+    def _use_scaffold_material_import(self) -> None:
+        root = self.config.project_path
+        pubspec = yaml.safe_load((root / "pubspec.yaml").read_text())
+        if "material_ui" not in pubspec.get("dependencies", {}):
+            return
+        for directory in ("lib", "test", "integration_test"):
+            for dart in (root / directory).rglob("*.dart"):
+                source = dart.read_text()
+                updated = source.replace(
+                    "package:flutter/material.dart",
+                    "package:material_ui/material_ui.dart",
+                )
+                if updated != source:
+                    dart.write_text(updated)
 
     def _create_vscode_config(self) -> None:
         """Create VS Code/Cursor configuration files."""
@@ -185,6 +214,7 @@ class ProjectBootstrap:
             result = subprocess.run(
                 [str(flutter_bin), "--version"],
                 capture_output=True,
+                **self.config.sdk_subprocess_options(),
                 text=True,
                 check=False,
             )
@@ -752,7 +782,13 @@ class HomeScreen extends StatelessWidget {
         firebase_init = ""
         if self._uses_firebase():
             firebase_import = "import 'src/core/firebase/firebase_initializer.dart';\n"
-            firebase_init = "  await initializeFirebase();\n"
+            firebase_init = (
+                "  if (const bool.fromEnvironment('LUFF_FIREBASE_ENABLED')) {\n"
+                "    await initializeFirebase();\n"
+                "  }\n"
+                if self.config.managed
+                else "  await initializeFirebase();\n"
+            )
 
         main_dart = self.config.project_path / "lib" / "main.dart"
         if main_dart.exists():
@@ -954,8 +990,9 @@ class FirebaseNotificationsService {
                         dependency,
                     ],
                     cwd=self.config.project_path,
-                    check=False,
+                    check=self.config.managed,
                     capture_output=True,
+                    **self.config.sdk_subprocess_options(),
                 )
 
             for dependency in self._dev_dependencies():
@@ -968,8 +1005,9 @@ class FirebaseNotificationsService {
                         dependency,
                     ],
                     cwd=self.config.project_path,
-                    check=False,
+                    check=self.config.managed,
                     capture_output=True,
+                    **self.config.sdk_subprocess_options(),
                 )
 
             # Add integration_test as SDK dependency by directly editing pubspec.yaml
@@ -988,6 +1026,11 @@ class FirebaseNotificationsService {
             console.print("  ✅ Dependencies added")
 
         except Exception as e:
+            if self.config.managed:
+                details = getattr(e, "stderr", None)
+                if isinstance(details, bytes):
+                    details = details.decode(errors="replace")
+                raise ProjectCreationError(str(details or e)) from e
             console.print(f"  ⚠️  Dependency addition warning: {e}")
 
     def _runtime_dependencies(self) -> list[str]:
@@ -1407,7 +1450,25 @@ API_URL=https://api.example.com
                             "  await initializeFirebase();",
                         )
 
+                    if self.config.managed:
+                        modified_content = modified_content.replace(
+                            "  await initializeFirebase();",
+                            "  if (const bool.fromEnvironment('LUFF_FIREBASE_ENABLED')) {\n"
+                            "    await initializeFirebase();\n"
+                            "  }",
+                        )
                     main_dart.write_text(modified_content)
+
+            if self.config.managed:
+                content = main_dart.read_text()
+                if "WidgetsFlutterBinding.ensureInitialized();" not in content:
+                    main_dart.write_text(
+                        content.replace(
+                            "Future<void> main() async {",
+                            "Future<void> main() async {\n  WidgetsFlutterBinding.ensureInitialized();",
+                            1,
+                        )
+                    )
 
         except Exception as e:
             console.print(f"  ⚠️  Main.dart modification warning: {e}")
@@ -1519,11 +1580,17 @@ or use `--dart-define-from-file=.env.json` for build-time injection.
             subprocess.run(
                 [str(self.flutter_root / "bin" / "flutter"), "pub", "get"],
                 cwd=self.config.project_path,
-                check=False,
+                check=self.config.managed,
                 capture_output=True,
+                **self.config.sdk_subprocess_options(),
             )
             console.print("  ✅ flutter pub get completed")
         except Exception as e:
+            if self.config.managed:
+                details = getattr(e, "stderr", None)
+                if isinstance(details, bytes):
+                    details = details.decode(errors="replace")
+                raise ProjectCreationError(str(details or e)) from e
             console.print(f"  ⚠️  flutter pub get warning: {e}")
 
     def _run_build_runner(self) -> None:
@@ -1543,8 +1610,9 @@ or use `--dart-define-from-file=.env.json` for build-time injection.
                     "--delete-conflicting-outputs",
                 ],
                 cwd=self.config.project_path,
-                check=False,
+                check=self.config.managed,
                 capture_output=True,
+                **self.config.sdk_subprocess_options(),
             )
             if result.returncode == 0:
                 console.print("  ✅ Code generation completed (build_runner)")
@@ -1555,6 +1623,11 @@ or use `--dart-define-from-file=.env.json` for build-time injection.
                     + (f": {stderr.strip()}" if stderr.strip() else "")
                 )
         except Exception as e:
+            if self.config.managed:
+                details = getattr(e, "stderr", None)
+                if isinstance(details, bytes):
+                    details = details.decode(errors="replace")
+                raise ProjectCreationError(str(details or e)) from e
             console.print(f"  ⚠️  build_runner warning: {e}")
 
     def _format_code(self) -> None:
@@ -1563,9 +1636,15 @@ or use `--dart-define-from-file=.env.json` for build-time injection.
             subprocess.run(
                 [str(self.flutter_root / "bin" / "dart"), "format", "."],
                 cwd=self.config.project_path,
-                check=False,
+                check=self.config.managed,
                 capture_output=True,
+                **self.config.sdk_subprocess_options(),
             )
             console.print("  ✅ Code formatted")
         except Exception as e:
+            if self.config.managed:
+                details = getattr(e, "stderr", None)
+                if isinstance(details, bytes):
+                    details = details.decode(errors="replace")
+                raise ProjectCreationError(str(details or e)) from e
             console.print(f"  ⚠️  Code formatting warning: {e}")

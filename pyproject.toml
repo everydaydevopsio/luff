@@ -20,7 +20,7 @@ dependencies = [
 Repository = "https://github.com/everydaydevopsio/luff"
 
 [project.scripts]
-luff = "flutter_setup.cli:main"
+luff = "flutter_setup.project_cli:main"
 flutter-setup = "flutter_setup.cli:main"
 
 [build-system]
