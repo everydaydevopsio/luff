@@ -15,7 +15,7 @@ Workspace, configured SDK, affected platforms, local CI instructions and checks 
 
 ## Supported operations and commands
 
-Run project-owned checks, `flutter analyze` and `flutter test` where appropriate. `luff check --help` describes the inherited environment check. Profile-aware verification is planned.
+Run project-owned checks, `flutter analyze`, `flutter test`, and a build for every affected platform supported by the host. `luff check --help` describes the inherited environment check. Profile-aware verification is planned.
 
 ## Expected outputs
 
