@@ -12,6 +12,10 @@ on:
         required: true
         type: choice
         options: [testpypi, pypi]
+      test_run_id:
+        description: Successful TestPyPI workflow run ID for production promotion
+        required: false
+        type: string
 
 permissions: {}
 
@@ -25,10 +29,13 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@v7
       - name: Validate version
         id: version
@@ -48,6 +55,31 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as outputs:
               outputs.write(f"version={supplied}\n")
           PY
+      - name: Check release notes and tag before upload
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          tag="v$RELEASE_VERSION"
+          test -s "docs/releases/$tag.md"
+          if git rev-parse -q --verify "refs/tags/$tag^{commit}" >/dev/null; then
+            test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$GITHUB_SHA"
+          fi
+      - name: Verify promotion and production review gate
+        if: inputs.destination == 'pypi'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TEST_RUN_ID: ${{ inputs.test_run_id }}
+        run: |
+          [[ "$TEST_RUN_ID" =~ ^[0-9]+$ ]]
+          repo="repos/$GITHUB_REPOSITORY"
+          workflow_id="$(gh api "$repo/actions/workflows/publish.yml" --jq .id)"
+          gh api "$repo/actions/runs/$TEST_RUN_ID" | jq -e \
+            --arg sha "$GITHUB_SHA" --argjson workflow "$workflow_id" \
+            '.head_sha == $sha and .head_branch == "main" and .workflow_id == $workflow and .conclusion == "success"'
+          gh api "$repo/actions/runs/$TEST_RUN_ID/jobs" | jq -e \
+            'any(.jobs[]; .name == "verify-test" and .conclusion == "success")'
+          gh api "$repo/environments/pypi" | jq -e \
+            'any(.protection_rules[]; .type == "required_reviewers" and (.reviewers | length > 0))'
       - run: make dev format-check lint type-check test build
       - run: uvx twine check --strict dist/*
       - name: Verify installed distribution
@@ -60,7 +92,10 @@ jobs:
           bin="$RUNNER_TEMP/luff-wheel/bin"
           "$bin/luff" --version | grep -F "$RELEASE_VERSION"
           "$bin/flutter-setup" --help
-          "$bin/luff" skills | grep -F 'flutter-create/SKILL.md'
+          "$bin/luff" skills --dir "$RUNNER_TEMP/luff-skills"
+          for skill in create audit migrate feature verify; do
+            test -s "$RUNNER_TEMP/luff-skills/flutter-$skill/SKILL.md"
+          done
           "$bin/python" -I -c 'from importlib.resources import files; assert files("flutter_setup").joinpath("templates", "everyday", "home_screen.dart").is_file()'
           "$bin/luff" create wheel_probe --profile everydaydevops --platforms web --dry-run --format json | "$bin/python" -c 'import json,sys; assert json.load(sys.stdin)["status"] == "planned"'
       - uses: actions/upload-artifact@v7
@@ -119,11 +154,14 @@ jobs:
     environment: pypi
     permissions:
       id-token: write
+      actions: read
     steps:
       - uses: actions/download-artifact@v7
         with:
           name: verified-distributions
           path: dist
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.test_run_id }}
       - uses: pypa/gh-action-pypi-publish@release/v1
 
   verify-release:
