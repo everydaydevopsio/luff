@@ -41,17 +41,39 @@
 
 ## Installed agent rules
 
-Created by [Ballast](https://github.com/everydaydevopsio/ballast) v5.9.3. Do not edit this section.
+Created by Ballast. Do not edit this section.
+
+### Repository Tool Policy
+
+- Check `.rulesrc.json` `tools` before adding, installing, or running language tooling.
+- Configured tools: python=uv.
+- For Python commands, prefer `uv run <command>` and `uv add ...` over bare `python`, `pip`, `pytest`, `ruff`, or `mypy` when the command is project-scoped.
 
 Read and follow these rule files in `.codex/rules/` when they apply:
 
-- `.codex/rules/local-dev-badges.md` — Add standard badges (CI, Release, License, GitHub Release, npm) to the top of README.md
-- `.codex/rules/local-dev-env.md` — Local development environment specialist - reproducible dev setup, DX, and documentation
-- `.codex/rules/local-dev-license.md` — License setup - ensure LICENSE file, package.json license field, and README reference (default MIT; overridable in AGENTS.md/CLAUDE.md)
-- `.codex/rules/local-dev-mcp.md` — Optional: use GitHub MCP and issues MCP (Jira/Linear/GitHub) for local-dev context
-- `.codex/rules/cicd.md` — CI/CD specialist - pipeline design, quality gates, and deployment
-- `.codex/rules/observability.md` — Observability specialist - logging, tracing, metrics, and SLOs
-- `.codex/rules/typescript-linting.md` — TypeScript linting specialist - implements comprehensive linting and code formatting for TypeScript/JavaScript projects
-- `.codex/rules/typescript-logging.md` — Centralized logging specialist - configures Pino with Fluentd for Node/Next.js, and pino-browser to /api/logs
-- `.codex/rules/typescript-testing.md` — Testing specialist - sets up Jest (default) or Vitest for Vite projects, 50% coverage, and test step in build GitHub Action
-- `.codex/rules/git-hooks.md` — Git hook specialist - configure pre-commit, pre-push, and Husky workflows that match the repository layout
+- `.codex/rules/common/local-dev-autonomy.md` — Rules for common/local-dev-autonomy
+- `.codex/rules/common/local-dev-badges.md` — Rules for common/local-dev-badges
+- `.codex/rules/common/local-dev-env.md` — Rules for common/local-dev-env
+- `.codex/rules/common/local-dev-license.md` — Rules for common/local-dev-license
+- `.codex/rules/common/docs.md` — Rules for common/docs
+- `.codex/rules/common/cicd.md` — Rules for common/cicd
+- `.codex/rules/common/observability.md` — Rules for common/observability
+- `.codex/rules/common/publishing.md` — Rules for common/publishing
+- `.codex/rules/common/publishing-apps.md` — Rules for common/publishing-apps
+- `.codex/rules/common/publishing-cli.md` — Rules for common/publishing-cli
+- `.codex/rules/common/publishing-libraries.md` — Rules for common/publishing-libraries
+- `.codex/rules/common/publishing-sdks.md` — Rules for common/publishing-sdks
+- `.codex/rules/common/git-hooks.md` — Rules for common/git-hooks
+- `.codex/rules/common/tasks-task-system.md` — Rules for common/tasks-task-system
+- `.codex/rules/common/tasks-todo.md` — Rules for common/tasks-todo
+- `.codex/rules/python/python-linting.md` — Rules for python/linting
+- `.codex/rules/python/python-logging.md` — Rules for python/logging
+- `.codex/rules/python/python-testing.md` — Rules for python/testing
+
+## Installed skills
+
+Created by Ballast. Do not edit this section.
+
+Read and use these skill files in `.codex/skills/` when they are relevant:
+
+- `.codex/skills/ballast-audit/SKILL.md` — audit a Ballast installation for stale, unowned, oversized, and irrelevant rules and skills, and report the narrowest config that still covers the repository
