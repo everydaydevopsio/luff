@@ -137,3 +137,37 @@ def test_creation_persists_resolved_manifest(tmp_path: Path) -> None:
     assert manifest["capabilities"]["persistence"] is True
     creator.assert_called_once()
     bootstrap.assert_called_once()
+
+
+def test_legacy_init_org_is_preserved(tmp_path: Path) -> None:
+    config = tmp_path / "config/flutter-setup"
+    config.mkdir(parents=True)
+    (config / "config.yaml").write_text("project: {org: io.legacy}\n")
+    result = CliRunner().invoke(
+        luff,
+        [
+            "create",
+            "demo",
+            "--dir",
+            str(tmp_path),
+            "--platforms",
+            "ios",
+            "--dry-run",
+            "--format",
+            "json",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.stdout)["manifest"]["project"]["org"] == "io.legacy"
+
+
+def test_plugin_manifest_rejects_explicit_clean_architecture(tmp_path: Path) -> None:
+    source = tmp_path / ".luff.yaml"
+    source.write_text(
+        "schema_version: 1\nproject: {name: demo, platforms: [ios], template: plugin, architecture: clean}\n"
+    )
+    result = CliRunner().invoke(
+        luff, ["create", "--dir", str(tmp_path), "--dry-run", "--format", "json"]
+    )
+    assert result.exit_code == 2
+    assert "Plugin projects" in json.loads(result.stdout)["message"]

@@ -23,7 +23,7 @@ A plan with evidence, affected paths, file hashes, expected diffs, verification 
 
 ## Validation
 
-Check the starting tree and preserve known failures. After any approved implementation, rerun checks and confirm a repeat run produces no changes.
+Check the starting tree and preserve known failures. Immediately before any approved write, check the worktree and compare the current file hashes with the approved plan. Stop and regenerate the plan for review if the worktree or hashes changed. After applying an approved plan, rerun checks and confirm a repeat run produces no changes.
 
 ## Safety
 
