@@ -1,6 +1,6 @@
 # Install Luff
 
-Use Python 3.12 or newer. The intended production distribution is `everydaydevops-luff`. Once version 3.0.0 is available on PyPI, install it with any of these commands.
+Use Python 3.12 or newer. The [everydaydevops-luff distribution](https://pypi.org/project/everydaydevops-luff/) is available on PyPI. Install it with any of these commands.
 
 ```sh
 uv tool install everydaydevops-luff

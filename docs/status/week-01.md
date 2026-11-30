@@ -38,9 +38,9 @@ Fast and full Docker smoke tests passed. Both generated a Linux desktop app, ran
 - Migration plans must record versions, file hashes and diffs. Require explicit apply approval, conflict detection, preservation of app and platform state, idempotency, and rollback evidence.
 - Luff owns Flutter project operations, standards and the source skill definitions. Ballast owns general engineering rules and installation of agent skills. Integration and agent installation verification are later work.
 
-## Current work and outstanding decisions
+## Handoff
 
-- PRs #1, #2 and #3 merged. The import used a merge commit and preserves upstream commit IDs. Main passed quality, tests and both smoke jobs after the SDK image moved to the Luff GHCR namespace. PR #5 targets main and PR #4 remains stacked on #5. Both await merge approval.
-- The legacy description now points to Luff. [Legacy PR #61](https://github.com/markcallen/flutter-setup/pull/61) contains the superseded notice and passed quality and test checks. Archival is approved and waits for the notice to land. Existing tags, issues and releases remain in the legacy repository.
-- [PR #12](https://github.com/everydaydevopsio/luff/pull/12) contains the supported Ballast cleanup of the legacy TypeScript rules. MAR-328 is Done. MAR-326 and MAR-327 remain in review.
-- The release artifact workflow succeeded for the merged baseline. [Week 2 status](week-02.md) records the public publishing work, required approvals, and package evidence.
+- Pull requests #1 through #5 are merged. The import preserved the original commit IDs and MIT license. The merged release artifact workflow verified the installed profile and schema and the upgrade from Flutter Setup.
+- [Legacy PR #61](https://github.com/markcallen/flutter-setup/pull/61) merged after its checks passed. The description and README point to Luff. The owner archived the legacy repository with its existing history, issues, tags, and releases.
+- MAR-326, MAR-327 and MAR-328 are Done. [PR #12](https://github.com/everydaydevopsio/luff/pull/12) remains open for the Python-only Ballast rule refresh.
+- See [Week 2 status](week-02.md) for the public release.
