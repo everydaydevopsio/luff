@@ -1418,10 +1418,7 @@ API_URL=https://api.example.com
 
             if self._uses_firebase():
                 content = main_dart.read_text()
-                if (
-                    "firebase_initializer.dart" not in content
-                    and not self.config.managed
-                ):
+                if "firebase_initializer.dart" not in content:
                     lines = content.split("\n")
                     import_index = -1
                     for i, line in enumerate(lines):
@@ -1450,7 +1447,25 @@ API_URL=https://api.example.com
                             "  await initializeFirebase();",
                         )
 
+                    if self.config.managed:
+                        modified_content = modified_content.replace(
+                            "  await initializeFirebase();",
+                            "  if (const bool.fromEnvironment('LUFF_FIREBASE_ENABLED')) {\n"
+                            "    await initializeFirebase();\n"
+                            "  }",
+                        )
                     main_dart.write_text(modified_content)
+
+            if self.config.managed:
+                content = main_dart.read_text()
+                if "WidgetsFlutterBinding.ensureInitialized();" not in content:
+                    main_dart.write_text(
+                        content.replace(
+                            "Future<void> main() async {",
+                            "Future<void> main() async {\n  WidgetsFlutterBinding.ensureInitialized();",
+                            1,
+                        )
+                    )
 
         except Exception as e:
             console.print(f"  ⚠️  Main.dart modification warning: {e}")
