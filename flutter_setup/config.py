@@ -47,6 +47,8 @@ class Config:
     notifications_provider: NotificationsProvider = "none"
     flutter_version: str | None = None
     managed: bool = False
+    offline: bool = False
+    sentry: bool = False
 
     def sdk_subprocess_options(self) -> dict[str, Any]:
         if not self.managed:
