@@ -46,7 +46,7 @@ def apply_templates(config: Config) -> None:
     readme = root / "README.md"
     with readme.open("a", encoding="utf-8") as file:
         file.write(
-            "\n## Luff standards\n\nRun `luff verify --dir .` with the Flutter version recorded in `.luff.yaml`.\n"
+            "\n## Luff standards\n\nRun `flutter analyze` and `flutter test` with the Flutter version recorded in `.luff.yaml`.\n"
         )
         if config.offline:
             file.write(
