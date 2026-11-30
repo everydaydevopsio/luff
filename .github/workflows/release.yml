@@ -26,7 +26,17 @@ jobs:
       - name: Load standards from the installed wheel
         run: |
           cd "$RUNNER_TEMP"
-          "$GITHUB_WORKSPACE/.wheel-test/bin/python" -I -c 'from pathlib import Path; from flutter_setup.standards import load_manifest; load_manifest(Path(__import__("sys").argv[1]))' "$GITHUB_WORKSPACE/docs/examples/.luff.yaml"
+          "$GITHUB_WORKSPACE/.wheel-test/bin/python" -I - "$GITHUB_WORKSPACE/docs/examples/.luff.yaml" <<'PYTHON'
+          from pathlib import Path
+          import sys
+
+          from flutter_setup.standards import resolve_standards
+
+          config = resolve_standards(project=Path(sys.argv[1]))
+          assert config["profile"] == {"id": "everyday-devops-flutter", "version": "1.0.0"}
+          assert config["rules"]["architecture.feature-first"] == "error"
+          assert config["capabilities"]["persistence"] is True
+          PYTHON
       - name: Verify upgrade from Flutter Setup v2.1.2
         run: |
           uv venv .migration-test
