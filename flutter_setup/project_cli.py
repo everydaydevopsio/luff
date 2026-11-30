@@ -311,7 +311,7 @@ def skills(directory: Path | None) -> None:
     """List packaged skills or copy them into an agent's skill directory."""
     package = distribution("everydaydevops-luff")
     sources = sorted(
-        Path(package.locate_file(entry))
+        Path(str(package.locate_file(entry))).resolve()
         for entry in package.files or ()
         if entry.parts[-5:-2] == ("share", "luff", "skills")
         and entry.name == "SKILL.md"
