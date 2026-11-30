@@ -309,6 +309,37 @@ def create(
     )
 
 
+@luff.command()
+@click.option("--dir", "directory", default=".", type=click.Path(path_type=Path))
+@click.option("--flutter-sdk", type=click.Path(path_type=Path))
+@click.option("--device", help="Run integration tests on this device")
+@click.option("--skip-builds", is_flag=True)
+@click.option(
+    "--format", "output_format", type=click.Choice(["text", "json"]), default="text"
+)
+@click.pass_context
+def verify(
+    ctx: click.Context,
+    directory: Path,
+    flutter_sdk: Path | None,
+    device: str | None,
+    skip_builds: bool,
+    output_format: str,
+) -> None:
+    """Run Flutter quality gates without provisioning a machine."""
+    from .verification import verify_project
+
+    with redirect_stdout(sys.stderr):
+        result = verify_project(directory.resolve(), flutter_sdk, device, skip_builds)
+    if output_format == "text":
+        for check in result["checks"]:
+            click.echo(f"{check['name']}: {check['status']} {check['detail']}".rstrip())
+    else:
+        emit(result, output_format)
+    if result["status"] != "passed":
+        ctx.exit(1)
+
+
 def main() -> None:
     arguments = sys.argv[1:]
     structured = "--format=json" in arguments or any(
