@@ -1,0 +1,12 @@
+schema_version: 1
+profile:
+  id: everyday-devops-flutter
+  version: 1.0.0
+capabilities:
+  persistence: true
+rules:
+  design.responsive: error
+exceptions:
+  test.patrol:
+    reason: Device infrastructure is being provisioned.
+    expires: 2027-02-28

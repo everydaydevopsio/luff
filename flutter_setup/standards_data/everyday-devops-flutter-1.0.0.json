@@ -1,0 +1,92 @@
+{
+  "id": "everyday-devops-flutter",
+  "version": "1.0.0",
+  "capabilities": {
+    "persistence": false,
+    "authentication": false,
+    "offline": false,
+    "sentry": false
+  },
+  "rules": {
+    "architecture.feature-first": {
+      "severity": "error",
+      "guidance": "Organize each feature into presentation, domain and data boundaries."
+    },
+    "state.riverpod": {
+      "severity": "error",
+      "guidance": "Use Riverpod providers for application state and dependency injection."
+    },
+    "navigation.go-router": {
+      "severity": "error",
+      "guidance": "Define routes and deep links using GoRouter."
+    },
+    "design.material-3": {
+      "severity": "warning",
+      "guidance": "Use Material 3 and theme tokens."
+    },
+    "design.responsive": {
+      "severity": "warning",
+      "guidance": "Adapt layouts to window size, orientation and text scaling."
+    },
+    "design.accessibility": {
+      "severity": "error",
+      "guidance": "Verify semantics, labels, contrast, focus and accessible target sizes."
+    },
+    "data.drift": {
+      "severity": "warning",
+      "guidance": "Use Drift with SQLite when local persistence is enabled.",
+      "capability": "persistence"
+    },
+    "auth.port": {
+      "severity": "warning",
+      "guidance": "Keep the authentication provider behind a replaceable interface.",
+      "capability": "authentication"
+    },
+    "data.offline": {
+      "severity": "warning",
+      "guidance": "Document offline behavior, cache and synchronization policy.",
+      "capability": "offline"
+    },
+    "observability.logging": {
+      "severity": "warning",
+      "guidance": "Emit structured logs and redact credentials and personal data."
+    },
+    "observability.sentry": {
+      "severity": "warning",
+      "guidance": "Use Sentry with consent and redaction settings when enabled.",
+      "capability": "sentry"
+    },
+    "test.unit-widget": {
+      "severity": "error",
+      "guidance": "Cover domain and widget behavior using Flutter tests."
+    },
+    "test.mocktail": {
+      "severity": "warning",
+      "guidance": "Use Mocktail when substituting test dependencies."
+    },
+    "test.patrol": {
+      "severity": "warning",
+      "guidance": "Use Patrol for end-to-end tests on supported configured platforms."
+    },
+    "ci.github-actions": {
+      "severity": "error",
+      "guidance": "Run formatting, analysis, tests and platform-appropriate builds in GitHub Actions."
+    },
+    "dependencies.management": {
+      "severity": "error",
+      "guidance": "Commit application lockfiles and review dependency upgrades."
+    },
+    "sdk.pinned": {
+      "severity": "error",
+      "guidance": "Record the Flutter SDK version and use it consistently in CI and development."
+    },
+    "docs.development": {
+      "severity": "warning",
+      "guidance": "Document setup, design decisions, checks and supported platforms."
+    },
+    "agents.instructions": {
+      "severity": "warning",
+      "guidance": "Provide repository-scoped agent instructions and validation commands."
+    }
+  }
+}

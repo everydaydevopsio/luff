@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Luff project manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "const": "everyday-devops-flutter"
+        },
+        "version": {
+          "const": "1.0.0"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ]
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "persistence": {
+          "type": "boolean"
+        },
+        "authentication": {
+          "type": "boolean"
+        },
+        "offline": {
+          "type": "boolean"
+        },
+        "sentry": {
+          "type": "boolean"
+        }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "architecture.feature-first",
+          "state.riverpod",
+          "navigation.go-router",
+          "design.material-3",
+          "design.responsive",
+          "design.accessibility",
+          "data.drift",
+          "auth.port",
+          "data.offline",
+          "observability.logging",
+          "observability.sentry",
+          "test.unit-widget",
+          "test.mocktail",
+          "test.patrol",
+          "ci.github-actions",
+          "dependencies.management",
+          "sdk.pinned",
+          "docs.development",
+          "agents.instructions"
+        ]
+      },
+      "additionalProperties": {
+        "enum": [
+          "error",
+          "warning",
+          "info"
+        ]
+      }
+    },
+    "exceptions": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "architecture.feature-first",
+          "state.riverpod",
+          "navigation.go-router",
+          "design.material-3",
+          "design.responsive",
+          "design.accessibility",
+          "data.drift",
+          "auth.port",
+          "data.offline",
+          "observability.logging",
+          "observability.sentry",
+          "test.unit-widget",
+          "test.mocktail",
+          "test.patrol",
+          "ci.github-actions",
+          "dependencies.management",
+          "sdk.pinned",
+          "docs.development",
+          "agents.instructions"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "expires": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema_version"
+  ]
+}
