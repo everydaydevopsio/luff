@@ -34,9 +34,10 @@ Existing Week 1 tickets MAR-326 through MAR-328 retain their identifiers. Archiv
 - Main protection requires the full Python test suite and quality checks. MAR-328 is Done. Other Week 1 tickets remain in review.
 - Production publication promotes the exact artifact built and verified in a successful same-commit TestPyPI run. GitHub checks the notes, tag, and configured reviewer before upload.
 
-## Blockers and owner actions
+## Published release
 
-- The existing standards and skills PRs and the Week 2 stack need maintainer approval and merges. The legacy description points to Luff. The superseded README is in legacy PR #61, which passed its quality and test checks after pinning the inherited workflow to the legacy uv lock. Archive only after that PR lands.
-- Ballast 5.23.0 identified and removed the nine confirmed legacy TypeScript rules after their ownership was recovered in a disposable checkout. PR #12 contains the Python-only generated configuration and valid rule references.
-- TestPyPI and production PyPI each returned 404 for the project. Configure pending trusted publishers using the [exact settings](../publishing.md). The GitHub environments allow deployments from main, with an owner review on production. After TestPyPI passes and the release is merged, approve the production job.
-- TestPyPI publication, production publication, and GitHub release remain pending. Add the PyPI badge after publication.
+- PRs #6 through #11 merged after their GitHub Actions checks. The final local release suite passed 530 tests at 93.02% coverage. The additional Sentry-enabled web build passed from an installed candidate.
+- [TestPyPI 3.0.0](https://test.pypi.org/project/everydaydevops-luff/3.0.0/) passed indexed installation and artifact hash verification. The same artifacts were approved and published to [PyPI](https://pypi.org/project/everydaydevops-luff/3.0.0/).
+- The initial production verifier timed out waiting for both distribution files to appear in PyPI's JSON response. Independent hash verification subsequently passed. Retrying the failed job verified installation and created [GitHub release v3.0.0](https://github.com/everydaydevopsio/luff/releases/tag/v3.0.0). [Release workflow](https://github.com/everydaydevopsio/luff/actions/runs/46360307191).
+- Clean installation from production verified both CLI entry points and a JSON creation preview. Install with `uv tool install everydaydevops-luff==3.0.0`.
+- The legacy repository is archived after its notice merged. [PR #12](https://github.com/everydaydevopsio/luff/pull/12) remains open for the Python-only Ballast rule refresh.

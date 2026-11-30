@@ -1,6 +1,6 @@
 # Luff changelog
 
-## 3.0.0 (release candidate)
+## [3.0.0](https://github.com/everydaydevopsio/luff/releases/tag/v3.0.0)
 
 - Added profile-based project creation, a validated manifest, safe dry-run output, and hosted project verification.
 - Packaged Flutter templates and agent skills.
