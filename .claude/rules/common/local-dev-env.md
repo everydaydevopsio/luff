@@ -56,7 +56,8 @@ Before modifying files, check `git branch --show-current` against the default br
 5. Treat PR hygiene as part of local-dev workflow.
    - Verify expected reviewers are assigned.
    - Inspect failing checks with `gh`; summarize the failure.
-   - Use `gh pr checks <pr-number>`, `gh pr view <pr-number> --json reviews,comments,reviewThreads`, or GitHub MCP tools for checks/review feedback.
+   - Use `gh pr checks <pr-number>` for checks and `gh pr view <pr-number> --json reviews,comments` for review summaries and conversation comments.
+   - Fetch inline review threads with the GitHub connector or query `pullRequest.reviewThreads` via `gh api graphql`. Request `isResolved` and `pageInfo { hasNextPage endCursor }`. Fetch successive pages using `first` and `after` until no page remains.
    - Address review comments directly and stop only when required checks are green and actionable comments are resolved.
 
 ## Node Guidance
