@@ -5,7 +5,7 @@ import os
 import shutil
 import subprocess
 import sys
-from contextlib import redirect_stdout
+from contextlib import ExitStack, redirect_stdout
 from importlib.metadata import distribution, version
 from pathlib import Path
 from typing import Any
@@ -37,6 +37,11 @@ for command in (append_command, check_command, init_config):
 def emit(result: dict[str, Any], output_format: str) -> None:
     if output_format == "json":
         click.echo(json.dumps(result, sort_keys=True))
+    elif result["status"] == "planned":
+        click.echo(f"Would create {result['destination']}")
+        click.echo(yaml.safe_dump(result["manifest"], sort_keys=False).rstrip())
+    elif result["status"] == "created":
+        click.echo(f"Created {result['destination']}")
     else:
         click.echo(result.get("message", result["status"]))
 
@@ -177,10 +182,18 @@ def create(
             project[key] = answer.split() if key == "platforms" else answer
         resolved = resolve_standards(project=manifest, user=user, overrides=overrides)
         settings = resolved["project"]
-        settings.setdefault("org", "com.example")
+        if "org" not in settings:
+            manager = ConfigManager()
+            with redirect_stdout(sys.stderr):
+                legacy = manager.load_config() if manager.config_file.is_file() else {}
+            legacy_org = legacy.get("project", {}).get("org", "com.example")
+            # Route inherited values through the same manifest schema as CLI values.
+            project["org"] = legacy_org
+            resolved = resolve_standards(
+                project=manifest, user=user, overrides=overrides
+            )
+            settings = resolved["project"]
         settings.setdefault("template", "app")
-        if settings["template"] == "plugin":
-            settings["architecture"] = project.get("architecture", "basic")
         features = resolved["capabilities"]
         mobile = set(settings["platforms"]) & {"ios", "android"}
         if settings.get("e2e_testing") == "patrol" and not mobile:
@@ -196,7 +209,12 @@ def create(
         if features["sentry"] and settings["architecture"] != "clean":
             raise ValueError("Sentry scaffolding requires clean architecture")
         if settings["template"] == "plugin" and (
-            any(features.values()) or settings["architecture"] == "clean"
+            any(features.values())
+            or settings["architecture"] != "basic"
+            or settings["testing"] != "standard"
+            or settings["e2e_testing"] != "integration_test"
+            or settings.get("cloud_database", "none") != "none"
+            or settings.get("notifications_provider", "none") != "none"
         ):
             raise ValueError("Plugin projects support minimal scaffolding only")
         if not output_dir.is_dir():
@@ -325,15 +343,24 @@ def skills(directory: Path | None) -> None:
         for source in sources:
             click.echo(source)
         return
-    for source in sources:
-        target = directory / source.parent.name / "SKILL.md"
-        if target.exists() or target.is_symlink():
-            raise click.ClickException(f"Skill already exists: {target}")
-    for source in sources:
-        target = directory / source.parent.name / "SKILL.md"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with target.open("xb") as output:
-            output.write(source.read_bytes())
+    try:
+        payloads = {
+            directory / source.parent.name / "SKILL.md": source.read_bytes()
+            for source in sources
+        }
+        for target in payloads:
+            if target.exists() or target.is_symlink():
+                raise click.ClickException(f"Skill already exists: {target}")
+        with ExitStack() as rollback:
+            for target, content in payloads.items():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with target.open("xb") as output:
+                    rollback.callback(target.unlink, missing_ok=True)
+                    output.write(content)
+            rollback.pop_all()
+    except OSError as exc:
+        raise click.ClickException(f"Could not install Luff skills: {exc}") from exc
+    for target in payloads:
         click.echo(target)
 
 
