@@ -1,15 +1,17 @@
 [project]
 name = "everydaydevops-luff"
-version = "2.1.2"
+version = "3.0.0"
 description = "Engineering tooling for Flutter applications"
 readme = "README.md"
 requires-python = ">=3.12"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "Mark C Allen", email = "mark@markcallen.com" }
 ]
 dependencies = [
     "click>=8.3.2",
+    "jsonschema>=4.23",
     "pyyaml>=6.0.3",
     "rich>=15.0.0",
     "requests>=2.33.1",
@@ -17,13 +19,15 @@ dependencies = [
 
 [project.urls]
 Repository = "https://github.com/everydaydevopsio/luff"
+Documentation = "https://github.com/everydaydevopsio/luff#readme"
+Issues = "https://github.com/everydaydevopsio/luff/issues"
 
 [project.scripts]
-luff = "flutter_setup.cli:main"
+luff = "flutter_setup.project_cli:main"
 flutter-setup = "flutter_setup.cli:main"
 
 [build-system]
-requires = ["setuptools", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project.optional-dependencies]
@@ -35,11 +39,22 @@ dev = [
     "pytest>=9.0.3",
     "pytest-cov>=7.1.0",
     "pytest-mock>=3.15.1",
+    "types-jsonschema",
     "types-pyyaml>=6.0.12.20250915",
 ]
 
 [tool.setuptools.packages.find]
 include = ["flutter_setup*"]
+
+[tool.setuptools.package-data]
+flutter_setup = ["standards_data/*.json", "templates/everyday/*"]
+
+[tool.setuptools.data-files]
+"share/luff/skills/flutter-audit" = ["skills/flutter-audit/SKILL.md"]
+"share/luff/skills/flutter-create" = ["skills/flutter-create/SKILL.md"]
+"share/luff/skills/flutter-feature" = ["skills/flutter-feature/SKILL.md"]
+"share/luff/skills/flutter-migrate" = ["skills/flutter-migrate/SKILL.md"]
+"share/luff/skills/flutter-verify" = ["skills/flutter-verify/SKILL.md"]
 
 [tool.black]
 line-length = 88
