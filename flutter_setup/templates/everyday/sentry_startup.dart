@@ -1,10 +1,9 @@
-import 'package:flutter/widgets.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
-Future<void> runObservedApp(Widget app) async {
+Future<void> runObservedApp(Future<void> Function() start) async {
   const dsn = String.fromEnvironment('SENTRY_DSN');
   if (dsn.isEmpty) {
-    runApp(app);
+    await start();
     return;
   }
   await SentryFlutter.init(
@@ -12,6 +11,6 @@ Future<void> runObservedApp(Widget app) async {
       options.dsn = dsn;
       options.sendDefaultPii = false;
     },
-    appRunner: () => runApp(app),
+    appRunner: start,
   );
 }

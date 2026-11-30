@@ -11,16 +11,12 @@ on:
         description: Package index
         required: true
         type: choice
-        options: [testpypi, pypi]
-      test_run_id:
-        description: Successful TestPyPI workflow run ID for production promotion
-        required: false
-        type: string
+        options: [testpypi, release]
 
 permissions: {}
 
 concurrency:
-  group: luff-publish-${{ inputs.destination }}
+  group: luff-publish-${{ inputs.version }}
   cancel-in-progress: false
 
 jobs:
@@ -65,19 +61,11 @@ jobs:
             test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$GITHUB_SHA"
           fi
       - name: Verify promotion and production review gate
-        if: inputs.destination == 'pypi'
+        if: inputs.destination == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
-          TEST_RUN_ID: ${{ inputs.test_run_id }}
         run: |
-          [[ "$TEST_RUN_ID" =~ ^[0-9]+$ ]]
           repo="repos/$GITHUB_REPOSITORY"
-          workflow_id="$(gh api "$repo/actions/workflows/publish.yml" --jq .id)"
-          gh api "$repo/actions/runs/$TEST_RUN_ID" | jq -e \
-            --arg sha "$GITHUB_SHA" --argjson workflow "$workflow_id" \
-            '.head_sha == $sha and .head_branch == "main" and .workflow_id == $workflow and .conclusion == "success"'
-          gh api "$repo/actions/runs/$TEST_RUN_ID/jobs" | jq -e \
-            'any(.jobs[]; .name == "verify-test" and .conclusion == "success")'
           gh api "$repo/environments/pypi" | jq -e \
             'any(.protection_rules[]; .type == "required_reviewers" and (.reviewers | length > 0))'
       - run: make dev format-check lint type-check test build
@@ -105,26 +93,34 @@ jobs:
           if-no-files-found: error
 
   publish-test:
-    if: inputs.destination == 'testpypi'
     needs: build
     runs-on: ubuntu-latest
     environment: testpypi
     permissions:
+      contents: read
       id-token: write
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
         with:
           name: verified-distributions
           path: dist
+      - name: Check existing index files before resuming an upload
+        env:
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
+        run: python3 scripts/check_release_files.py test.pypi.org "$RELEASE_VERSION"
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
+          skip-existing: true
           repository-url: https://test.pypi.org/legacy/
 
   verify-test:
-    if: inputs.destination == 'testpypi'
     needs: [build, publish-test]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
       - uses: actions/download-artifact@v7
         with:
@@ -137,7 +133,8 @@ jobs:
           bin="$RUNNER_TEMP/test-index/bin"
           uv pip install --python "$bin/python" dist/*.whl
           for attempt in {1..6}; do
-            if uv pip install --python "$bin/python" --reinstall --no-deps --no-cache \
+            if python3 scripts/check_release_files.py test.pypi.org "$RELEASE_VERSION" --complete && \
+              uv pip install --python "$bin/python" --reinstall --no-deps --no-cache \
               --default-index https://test.pypi.org/simple/ "everydaydevops-luff==$RELEASE_VERSION"; then
               "$bin/luff" --version | grep -F "$RELEASE_VERSION"
               "$bin/flutter-setup" --help
@@ -148,24 +145,29 @@ jobs:
           exit 1
 
   publish:
-    if: inputs.destination == 'pypi'
-    needs: build
+    if: inputs.destination == 'release'
+    needs: [build, verify-test]
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
+      contents: read
       id-token: write
-      actions: read
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
         with:
           name: verified-distributions
           path: dist
-          github-token: ${{ github.token }}
-          run-id: ${{ inputs.test_run_id }}
+      - name: Check existing index files before resuming an upload
+        env:
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
+        run: python3 scripts/check_release_files.py pypi.org "$RELEASE_VERSION"
       - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
 
   verify-release:
-    if: inputs.destination == 'pypi'
+    if: inputs.destination == 'release'
     needs: [build, publish]
     runs-on: ubuntu-latest
     permissions:
@@ -175,6 +177,10 @@ jobs:
         with:
           fetch-depth: 0
       - uses: astral-sh/setup-uv@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: verified-distributions
+          path: dist
       - name: Verify public installation
         env:
           RELEASE_VERSION: ${{ needs.build.outputs.version }}
@@ -182,7 +188,8 @@ jobs:
           uv venv "$RUNNER_TEMP/public-index"
           bin="$RUNNER_TEMP/public-index/bin"
           for attempt in {1..6}; do
-            if uv pip install --python "$bin/python" --default-index https://pypi.org/simple/ \
+            if python3 scripts/check_release_files.py pypi.org "$RELEASE_VERSION" --complete && \
+              uv pip install --python "$bin/python" --default-index https://pypi.org/simple/ \
               --no-cache "everydaydevops-luff==$RELEASE_VERSION"; then
               "$bin/luff" --version | grep -F "$RELEASE_VERSION"
               "$bin/flutter-setup" --help

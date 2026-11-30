@@ -16,9 +16,10 @@ Create pending GitHub Actions trusted publishers from the authenticated accountâ
 
 See [PyPI's pending publisher instructions](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/).
 
-After the release stack is approved and merged, dispatch TestPyPI first. Verify the indexed installation and reference app on supported runners before dispatching production. Record the successful TestPyPI workflow run ID. Production must run for the same commit and downloads the verified distributions from that run. A maintainer must approve the `pypi` deployment in GitHub Actions. Check that the version does not already appear in a tag or on the target index.
+After the release stack is approved and merged, dispatch with `destination=release`. One run builds the artifacts, verifies them from TestPyPI, then waits for the production environment approval. Approve only after reviewing the successful TestPyPI installation job. Production reuses the same artifact even if main advances. Use `destination=testpypi` for an index-only trial with a separate validation version.
 
 ```sh
-gh workflow run publish.yml --ref main -f version=3.0.0 -f destination=testpypi
-gh workflow run publish.yml --ref main -f version=3.0.0 -f destination=pypi -f test_run_id=TEST_RUN_ID
+gh workflow run publish.yml --ref main -f version=3.0.0 -f destination=release
 ```
+
+If an upload is interrupted, rerun the failed jobs of the same workflow run. The upload checks the registry's SHA-256 hashes before skipping files that are already present, and index verification checks all published files.

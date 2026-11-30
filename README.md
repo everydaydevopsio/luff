@@ -16,6 +16,6 @@ uv run --locked luff create field_notes --platforms ios --dry-run --format json
 uv run --locked flutter-setup --help
 ```
 
-Both commands use the same Python implementation. The distribution is named `everydaydevops-luff` and the import package remains `flutter_setup`. Existing users should install Luff in a separate environment or uninstall the old distribution first to avoid both packages owning the compatibility command.
+The `flutter-setup` entry point retains legacy provisioning and command behavior. The distribution is named `everydaydevops-luff` and the import package remains `flutter_setup`. Existing users should install Luff in a separate environment or uninstall the old distribution first to avoid both packages owning the compatibility command.
 
 See [installation](docs/installation.md), [agent workflows](docs/agents.md), the [reference application](docs/reference-app.md), [product requirements](PRD.md), [architecture](ARCHITECTURE.md), [roadmap](ROADMAP.md), and [contributor setup](CONTRIBUTING.md). The original [Flutter Setup repository](https://github.com/markcallen/flutter-setup) contains its historical releases and documentation.
