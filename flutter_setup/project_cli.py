@@ -5,7 +5,7 @@ import os
 import shutil
 import subprocess
 import sys
-from contextlib import redirect_stdout
+from contextlib import ExitStack, redirect_stdout
 from importlib.metadata import distribution, version
 from pathlib import Path
 from typing import Any
@@ -343,15 +343,24 @@ def skills(directory: Path | None) -> None:
         for source in sources:
             click.echo(source)
         return
-    for source in sources:
-        target = directory / source.parent.name / "SKILL.md"
-        if target.exists() or target.is_symlink():
-            raise click.ClickException(f"Skill already exists: {target}")
-    for source in sources:
-        target = directory / source.parent.name / "SKILL.md"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with target.open("xb") as output:
-            output.write(source.read_bytes())
+    try:
+        payloads = {
+            directory / source.parent.name / "SKILL.md": source.read_bytes()
+            for source in sources
+        }
+        for target in payloads:
+            if target.exists() or target.is_symlink():
+                raise click.ClickException(f"Skill already exists: {target}")
+        with ExitStack() as rollback:
+            for target, content in payloads.items():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with target.open("xb") as output:
+                    rollback.callback(target.unlink, missing_ok=True)
+                    output.write(content)
+            rollback.pop_all()
+    except OSError as exc:
+        raise click.ClickException(f"Could not install Luff skills: {exc}") from exc
+    for target in payloads:
         click.echo(target)
 
 

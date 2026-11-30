@@ -5,7 +5,7 @@ description: Verify a generated Flutter app with the SDK and platforms recorded 
 
 # Verify a Flutter application
 
-Use the authorized project path, its resolved `.luff.yaml`, and the installed matching SDK. Run `luff verify --dir . --format json`. The command checks the manifest and SDK, installs packages from the existing lockfile, checks Dart formatting and static analysis, runs unit and widget tests, and builds declared platforms when the host supports them.
+Use the authorized project path, its resolved `.luff.yaml`, and the installed matching SDK. Run `luff verify --dir "$PROJECT_DIR" --format json`, with `$PROJECT_DIR` set to the authorized project directory. The command checks the manifest and SDK, installs packages from the existing lockfile, checks Dart formatting and static analysis, runs unit and widget tests, and builds declared platforms when the host supports them.
 
 Pass `--device DEVICE_ID` to run device integration tests. Patrol also needs the Patrol CLI installed. Pass `--skip-builds` only when the user accepts an explicit skip. Use `--flutter-sdk` to select an existing SDK.
 
