@@ -214,6 +214,7 @@ class ProjectBootstrap:
             result = subprocess.run(
                 [str(flutter_bin), "--version"],
                 capture_output=True,
+                **self.config.sdk_subprocess_options(),
                 text=True,
                 check=False,
             )
@@ -991,6 +992,7 @@ class FirebaseNotificationsService {
                     cwd=self.config.project_path,
                     check=self.config.managed,
                     capture_output=True,
+                    **self.config.sdk_subprocess_options(),
                 )
 
             for dependency in self._dev_dependencies():
@@ -1005,6 +1007,7 @@ class FirebaseNotificationsService {
                     cwd=self.config.project_path,
                     check=self.config.managed,
                     capture_output=True,
+                    **self.config.sdk_subprocess_options(),
                 )
 
             # Add integration_test as SDK dependency by directly editing pubspec.yaml
@@ -1579,6 +1582,7 @@ or use `--dart-define-from-file=.env.json` for build-time injection.
                 cwd=self.config.project_path,
                 check=self.config.managed,
                 capture_output=True,
+                **self.config.sdk_subprocess_options(),
             )
             console.print("  ✅ flutter pub get completed")
         except Exception as e:
@@ -1608,6 +1612,7 @@ or use `--dart-define-from-file=.env.json` for build-time injection.
                 cwd=self.config.project_path,
                 check=self.config.managed,
                 capture_output=True,
+                **self.config.sdk_subprocess_options(),
             )
             if result.returncode == 0:
                 console.print("  ✅ Code generation completed (build_runner)")
@@ -1633,6 +1638,7 @@ or use `--dart-define-from-file=.env.json` for build-time injection.
                 cwd=self.config.project_path,
                 check=self.config.managed,
                 capture_output=True,
+                **self.config.sdk_subprocess_options(),
             )
             console.print("  ✅ Code formatted")
         except Exception as e:
