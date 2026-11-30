@@ -6,6 +6,8 @@
 !uv.lock
 !README.md
 !LICENSE
+!skills/
+!skills/**
 !tests/
 tests/*
 !tests/smoke_test.sh

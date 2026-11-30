@@ -1,30 +1,12 @@
 ---
 name: flutter-verify
-description: Use before handing off a Flutter app creation, migration or feature.
+description: Verify a generated Flutter app with the SDK and platforms recorded in its Luff manifest.
 ---
 
-# Flutter verify
+# Verify a Flutter application
 
-## When to use
+Use the authorized project path, its resolved `.luff.yaml`, and the installed matching SDK. Run `luff verify --dir "$PROJECT_DIR" --format json`, with `$PROJECT_DIR` set to the authorized project directory. The command checks the manifest and SDK, installs packages from the existing lockfile, checks Dart formatting and static analysis, runs unit and widget tests, and builds declared platforms when the host supports them.
 
-Use before handing off a Flutter app creation, migration or feature.
+Pass `--device DEVICE_ID` to run device integration tests. Patrol also needs the Patrol CLI installed. Pass `--skip-builds` only when the user accepts an explicit skip. Use `--flutter-sdk` to select an existing SDK.
 
-## Required inputs
-
-Workspace, configured SDK, affected platforms, local CI instructions and checks to run.
-
-## Supported operations and commands
-
-Run project-owned checks, `flutter analyze`, `flutter test`, and a build for every affected platform supported by the host. `luff check --help` describes the inherited environment check. Profile-aware verification is planned.
-
-## Expected outputs
-
-Check commands, exit statuses, relevant findings and any checks skipped with reasons.
-
-## Validation
-
-Use the configured SDK, record versions and report unsupported platform builds as skipped.
-
-## Safety
-
-Use read-only format checks where possible. Keep build outputs out of Git and avoid publishing, signing or deploying in verification.
+Report each check as passed, failed, skipped, unsupported, or blocked. A successful result can contain skipped and unsupported checks. Record their reasons. An SDK mismatch, required gate failure, or blocked required check returns a nonzero exit status. Keep signing, deployment, and machine provisioning separate from verification.

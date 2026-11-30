@@ -5,8 +5,8 @@ import os
 import shutil
 import subprocess
 import sys
-from contextlib import redirect_stdout
-from importlib.metadata import version
+from contextlib import ExitStack, redirect_stdout
+from importlib.metadata import distribution, version
 from pathlib import Path
 from typing import Any
 
@@ -338,6 +338,47 @@ def verify(
         emit(result, output_format)
     if result["status"] != "passed":
         ctx.exit(1)
+
+
+@luff.command()
+@click.option("--dir", "directory", type=click.Path(path_type=Path))
+def skills(directory: Path | None) -> None:
+    """List packaged skills or copy them into an agent's skill directory."""
+    package = distribution("everydaydevops-luff")
+    sources = sorted(
+        Path(str(package.locate_file(entry))).resolve()
+        for entry in package.files or ()
+        if entry.parts[-5:-2] == ("share", "luff", "skills")
+        and entry.name == "SKILL.md"
+    )
+    if not sources:
+        root = Path(__file__).resolve().parent.parent / "skills"
+        sources = sorted(root.glob("flutter-*/SKILL.md"))
+    if not sources:
+        raise click.ClickException("This installation contains no Luff skills")
+    if directory is None:
+        for source in sources:
+            click.echo(source)
+        return
+    try:
+        payloads = {
+            directory / source.parent.name / "SKILL.md": source.read_bytes()
+            for source in sources
+        }
+        for target in payloads:
+            if target.exists() or target.is_symlink():
+                raise click.ClickException(f"Skill already exists: {target}")
+        with ExitStack() as rollback:
+            for target, content in payloads.items():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with target.open("xb") as output:
+                    rollback.callback(target.unlink, missing_ok=True)
+                    output.write(content)
+            rollback.pop_all()
+    except OSError as exc:
+        raise click.ClickException(f"Could not install Luff skills: {exc}") from exc
+    for target in payloads:
+        click.echo(target)
 
 
 def main() -> None:

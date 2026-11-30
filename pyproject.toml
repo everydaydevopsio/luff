@@ -46,6 +46,13 @@ include = ["flutter_setup*"]
 [tool.setuptools.package-data]
 flutter_setup = ["standards_data/*.json", "templates/everyday/*"]
 
+[tool.setuptools.data-files]
+"share/luff/skills/flutter-audit" = ["skills/flutter-audit/SKILL.md"]
+"share/luff/skills/flutter-create" = ["skills/flutter-create/SKILL.md"]
+"share/luff/skills/flutter-feature" = ["skills/flutter-feature/SKILL.md"]
+"share/luff/skills/flutter-migrate" = ["skills/flutter-migrate/SKILL.md"]
+"share/luff/skills/flutter-verify" = ["skills/flutter-verify/SKILL.md"]
+
 [tool.black]
 line-length = 88
 target-version = ["py312"]
