@@ -1,6 +1,10 @@
 # Luff changelog
 
-## Unreleased
+## 3.0.0 (release candidate)
+
+- Added profile-based project creation, a validated manifest, safe dry-run output, and hosted project verification.
+- Packaged Flutter templates and agent skills.
+- Prepared independent publishing to TestPyPI and PyPI.
 
 - Imported Flutter Setup's Python implementation and Git history with its MIT attribution.
 - Added the `luff` CLI while retaining `flutter-setup` and the Python import package.

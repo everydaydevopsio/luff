@@ -1,0 +1,12 @@
+schema_version: 1
+profile:
+  id: everyday-devops-flutter
+  version: 1.0.0
+project:
+  name: field_notebook
+  org: io.everydaydevops
+  platforms: [ios]
+  flutter_version: 3.50.1
+capabilities:
+  persistence: true
+  offline: true

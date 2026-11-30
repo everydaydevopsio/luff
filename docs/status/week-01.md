@@ -41,6 +41,6 @@ Fast and full Docker smoke tests passed. Both generated a Linux desktop app, ran
 ## Current work and outstanding decisions
 
 - PRs #1, #2 and #3 merged. The import used a merge commit and preserves upstream commit IDs. Main passed quality, tests and both smoke jobs after the SDK image moved to the Luff GHCR namespace. PR #5 targets main and PR #4 remains stacked on #5. Both await merge approval.
-- After the replacement is merged and verified, open the legacy README PR with the superseded notice. Once that merges, update the legacy description and then archive `markcallen/flutter-setup`. The legacy repository, its tags, releases and issues are intact.
-- Public publishing requires approval and Luff-specific trusted publishing configuration. The release workflow builds artifacts only. No public package or GitHub release was published.
-- Week 2 is ready for review from the verified stack. The formal Week 1 gate remains open until the PRs land and the legacy handoff is complete.
+- The legacy description now points to Luff. [Legacy PR #61](https://github.com/markcallen/flutter-setup/pull/61) contains the superseded notice and passed quality and test checks. Archival is approved and waits for the notice to land. Existing tags, issues and releases remain in the legacy repository.
+- [PR #12](https://github.com/everydaydevopsio/luff/pull/12) contains the supported Ballast cleanup of the legacy TypeScript rules. MAR-328 is Done. MAR-326 and MAR-327 remain in review.
+- The release artifact workflow succeeded for the merged baseline. [Week 2 status](week-02.md) records the public publishing work, required approvals, and package evidence.
