@@ -1,10 +1,11 @@
 [project]
 name = "everydaydevops-luff"
-version = "2.1.2"
+version = "3.0.0"
 description = "Engineering tooling for Flutter applications"
 readme = "README.md"
 requires-python = ">=3.12"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "Mark C Allen", email = "mark@markcallen.com" }
 ]
@@ -18,13 +19,15 @@ dependencies = [
 
 [project.urls]
 Repository = "https://github.com/everydaydevopsio/luff"
+Documentation = "https://github.com/everydaydevopsio/luff#readme"
+Issues = "https://github.com/everydaydevopsio/luff/issues"
 
 [project.scripts]
 luff = "flutter_setup.project_cli:main"
 flutter-setup = "flutter_setup.cli:main"
 
 [build-system]
-requires = ["setuptools", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project.optional-dependencies]
