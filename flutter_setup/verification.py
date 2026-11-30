@@ -1,6 +1,5 @@
 """Run explicit, reportable quality gates for generated Flutter projects."""
 
-import os
 import platform
 import shutil
 import subprocess
@@ -91,7 +90,7 @@ def verify_project(
         return finish()
     paths = [
         path
-        for path in ("lib", "test", "integration_test")
+        for path in ("lib", "test", "integration_test", "patrol_test")
         if (directory / path).is_dir()
     ]
     if paths:
@@ -121,11 +120,13 @@ def verify_project(
     ]
     if extra:
         run("other_tests", [flutter, "test", "--no-pub", *sorted(extra)])
-    if not list((directory / "integration_test").rglob("*_test.dart")):
+    patrol_mode = settings.get("e2e_testing") == "patrol"
+    integration_path = "patrol_test" if patrol_mode else "integration_test"
+    if not list((directory / integration_path).rglob("*_test.dart")):
         record("integration", "skipped", "No integration tests")
     elif not device:
         record("integration", "skipped", "Select a test device with --device")
-    elif settings.get("e2e_testing") == "patrol":
+    elif patrol_mode:
         patrol = shutil.which("patrol")
         if patrol:
             run("integration", [patrol, "test", "-d", device])
@@ -147,12 +148,10 @@ def verify_project(
             record(
                 label, "unsupported", f"Cannot build {target} on {platform.system()}"
             )
-        elif target == "android" and not (
-            os.environ.get("ANDROID_HOME")
-            or os.environ.get("ANDROID_SDK_ROOT")
-            or (Path.home() / "Android/Sdk").exists()
-        ):
-            record(label, "blocked", "Configure an installed Android SDK")
+        elif settings.get("template") == "plugin":
+            record(
+                label, "unsupported", "Plugin builds require verifying the example app"
+            )
         else:
             run(label, command)
     return finish()
