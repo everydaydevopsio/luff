@@ -144,6 +144,16 @@ class ProjectBootstrap:
 
         if self.config.managed:
             self._use_scaffold_material_import()
+            if self._uses_firebase():
+                with (self.config.project_path / "README.md").open(
+                    "a", encoding="utf-8"
+                ) as file:
+                    file.write(
+                        "\n## Firebase\n\nConfigure your Firebase project with FlutterFire "
+                        "before using the generated adapters. Start the app with "
+                        "`flutter run --dart-define=LUFF_FIREBASE_ENABLED=true` only "
+                        "after supplying native configuration.\n"
+                    )
 
         # Format code
         self._format_code()
