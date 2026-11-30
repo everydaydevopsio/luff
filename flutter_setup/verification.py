@@ -129,7 +129,10 @@ def verify_project(
     elif patrol_mode:
         patrol = shutil.which("patrol")
         if patrol:
-            run("integration", [patrol, "test", "-d", device])
+            run(
+                "integration",
+                [patrol, "test", "--flutter-command", flutter, "-d", device],
+            )
         else:
             record(
                 "integration", "blocked", "Install the Patrol CLI and select a device"
