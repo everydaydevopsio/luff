@@ -1,8 +1,10 @@
 """Configuration and data models for Flutter Setup."""
 
+import os
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
-from typing import List, Literal
+from typing import Any, List, Literal
 
 # Type aliases
 FlutterChannel = Literal["stable", "beta"]
@@ -47,6 +49,15 @@ class Config:
     managed: bool = False
     offline: bool = False
     sentry: bool = False
+
+    def sdk_subprocess_options(self) -> dict[str, Any]:
+        if not self.managed:
+            return {}
+        return {
+            "stdin": subprocess.DEVNULL,
+            "timeout": 900,
+            "env": {**os.environ, "CI": "true", "FLUTTER_SUPPRESS_ANALYTICS": "true"},
+        }
 
     def __post_init__(self) -> None:
         """Validate configuration after initialization."""
