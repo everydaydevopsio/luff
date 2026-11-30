@@ -28,15 +28,15 @@ Existing Week 1 tickets MAR-326 through MAR-328 retain their identifiers. Archiv
 
 ## Validation and current work
 
-- A full managed-project suite measured 525 passing tests and 93.17% statement coverage before the final review fixes. The wheel and source distribution passed strict Twine metadata validation, and both console scripts plus all five skill files worked from the installed wheel.
-- The eight-case hosted matrix passed, including Android and an iOS simulator build on GitHub-hosted macOS. [Matrix run](https://github.com/everydaydevopsio/luff/actions/runs/46331241664).
-- The installed 3.0.0 candidate previewed and created the disposable field notebook. The generated iOS project targets iPhone and iPad. The Linux validation passed dependencies, formatting, analysis, unit tests, widget tests, and a Linux debug build. Device integration was skipped, and iOS was unsupported on that host.
+- The final managed-project suite passed 530 tests at 93.18% statement coverage after the review fixes. Black, Ruff, mypy and both Docker smoke paths passed. The wheel and source distribution passed strict Twine metadata validation, and both console scripts plus all five skill files worked from the installed wheel.
+- The eight-case hosted matrix passed, including Android and an iOS simulator build on GitHub-hosted macOS. [Matrix run](https://github.com/everydaydevopsio/luff/actions/runs/46349967986).
+- The installed 3.0.0 candidate previewed and created the disposable field notebook. The generated iOS project targets iPhone and iPad. The verified generated skeleton is available in the local distribution output as `dist/reference/field_notebook.tar.gz`. The Linux validation passed dependencies, formatting, analysis, unit tests, widget tests, and a Linux debug build. Device integration was skipped, and iOS was unsupported on that host.
 - Main protection requires the full Python test suite and quality checks. MAR-328 is Done. Other Week 1 tickets remain in review.
 - Production publication promotes the exact artifact built and verified in a successful same-commit TestPyPI run. GitHub checks the notes, tag, and configured reviewer before upload.
 
 ## Blockers and owner actions
 
-- The existing standards and skills PRs and the Week 2 stack need maintainer approval and merges. The legacy description points to Luff. The superseded README is in legacy PR #61. Archive only after that PR lands.
+- The existing standards and skills PRs and the Week 2 stack need maintainer approval and merges. The legacy description points to Luff. The superseded README is in legacy PR #61, which passed its quality and test checks after pinning the inherited workflow to the legacy uv lock. Archive only after that PR lands.
 - Ballast 5.23.0 identified and removed the nine confirmed legacy TypeScript rules after their ownership was recovered in a disposable checkout. PR #12 contains the Python-only generated configuration and valid rule references.
 - TestPyPI and production PyPI each returned 404 for the project. Configure pending trusted publishers using the [exact settings](../publishing.md). The GitHub environments allow deployments from main, with an owner review on production. After TestPyPI passes and the release is merged, approve the production job.
 - TestPyPI publication, production publication, and GitHub release remain pending. Add the PyPI badge after publication.
