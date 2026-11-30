@@ -47,7 +47,13 @@ class ProjectCreator:
         )
 
         try:
-            subprocess.run(create_cmd, check=True, capture_output=True, text=True)
+            subprocess.run(
+                create_cmd,
+                check=True,
+                capture_output=True,
+                text=True,
+                **self.config.sdk_subprocess_options(),
+            )
             console.print(f"  ✅ Project created at: {self.config.project_path}")
 
         except subprocess.CalledProcessError as e:

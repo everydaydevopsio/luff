@@ -46,6 +46,7 @@ class CicdGenerator:
             result = subprocess.run(
                 [str(flutter_bin), "--version"],
                 capture_output=True,
+                **self.config.sdk_subprocess_options(),
                 text=True,
                 check=False,
             )
